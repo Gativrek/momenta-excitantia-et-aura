@@ -35,11 +35,11 @@ object AuraRanks {
     const val LARRY_AFTER_DAYS = 7
 
     /**
-     * Minutes per month for each rank, bottom to top. 80 hours a month is about 2 h 40 min a
-     * day: a lot, but a long trip with headphones on gets there.
+     * Minutes per month for each rank, bottom to top. The top, 40 hours, is about 1 h 20 min a
+     * day; the steps widen as you climb.
      */
     val LADDER: List<AuraRank> =
-        listOf(0L, 60, 5 * 60, 12 * 60, 25 * 60, 40 * 60, 60 * 60, 80 * 60)
+        listOf(0L, 60, 3 * 60, 6 * 60, 10 * 60, 16 * 60, 25 * 60, 40 * 60)
             .mapIndexed { tier, minutes -> AuraRank(tier, minutes) }
 
     val TOP: AuraRank get() = LADDER.last()

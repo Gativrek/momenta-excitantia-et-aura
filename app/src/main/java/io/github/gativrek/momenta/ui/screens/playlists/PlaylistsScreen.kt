@@ -26,15 +26,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gativrek.momenta.R
+import io.github.gativrek.momenta.data.images.CustomImages
+import io.github.gativrek.momenta.data.library.Track
 import io.github.gativrek.momenta.data.playlists.PlaylistSummary
 import io.github.gativrek.momenta.data.smart.SmartKind
 import io.github.gativrek.momenta.ui.components.ArtworkImage
 import io.github.gativrek.momenta.ui.components.Loadable
 import io.github.gativrek.momenta.ui.components.LoadingBox
+import io.github.gativrek.momenta.ui.components.PictureImage
+import io.github.gativrek.momenta.ui.components.customImage
 import io.github.gativrek.momenta.ui.screens.smart.SmartPlaylistRows
 
 @Composable
@@ -100,8 +105,7 @@ private fun PlaylistRow(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val cover = playlist.cover
-        if (cover != null) ArtworkImage(track = cover, size = 56.dp) else IconTile(R.drawable.ic_nav_playlists)
+        PlaylistCover(playlist.id, playlist.cover, size = 56.dp)
         Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
             Text(
                 playlist.name,
@@ -118,13 +122,32 @@ private fun PlaylistRow(
     }
 }
 
+/** The picture picked for the playlist, else its first song's cover, else a line icon. */
+@Composable
+fun PlaylistCover(
+    id: Long,
+    firstTrack: Track?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val picture = customImage(CustomImages.playlistKey(id))
+    when {
+        picture != null -> PictureImage(picture = picture, size = size, modifier = modifier)
+        firstTrack != null -> ArtworkImage(track = firstTrack, size = size, modifier = modifier)
+        else -> Box(modifier) { IconTile(R.drawable.ic_nav_playlists, size) }
+    }
+}
+
 /** A line icon on a tinted square, the same size as a cover. */
 @Composable
-private fun IconTile(iconRes: Int) {
+private fun IconTile(
+    iconRes: Int,
+    size: Dp = 56.dp,
+) {
     Box(
         modifier =
             Modifier
-                .size(56.dp)
+                .size(size)
                 .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,

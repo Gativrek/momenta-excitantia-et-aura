@@ -2,7 +2,6 @@ package io.github.gativrek.momenta.data.sorting
 
 import io.github.gativrek.momenta.data.library.Track
 import io.github.gativrek.momenta.data.listening.PlayRef
-import io.github.gativrek.momenta.data.moments.MomentEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -51,40 +50,19 @@ class TrackSortingTest {
     }
 
     @Test
-    fun `file size`() {
-        assertEquals(
-            listOf(1L, 3L, 2L),
-            ids(TrackSorting.sort(tracks, SortOrder(SortField.FILE_SIZE, true), emptyMap())),
-        )
-    }
-
-    @Test
-    fun `listening and Moment numbers come from the log, ties by name`() {
+    fun `listening numbers come from the log, ties by name`() {
         val plays =
             listOf(
                 PlayRef(2, "Music/", "2.mp3", startedAt = 100, listenedMs = 200_000, completed = true),
                 PlayRef(2, "Music/", "2.mp3", startedAt = 300, listenedMs = 5_000, completed = false),
                 PlayRef(3, "Music/", "3.mp3", startedAt = 200, listenedMs = 100_000, completed = true),
             )
-        val moments =
-            mapOf(
-                1L to
-                    listOf(
-                        MomentEntity(songId = 1, startMs = 0, endMs = 1, heardCount = 2, createdAt = 0),
-                        MomentEntity(songId = 1, startMs = 5, endMs = 6, heardCount = 3, createdAt = 0),
-                    ),
-                3L to listOf(MomentEntity(songId = 3, startMs = 0, endMs = 1, heardCount = 9, createdAt = 0)),
-            )
-        val stats = TrackSorting.stats(tracks, plays, moments)
-        assertEquals(TrackStats(205_000, 1, 300, 0, 0), stats[2])
+        val stats = TrackSorting.stats(tracks, plays)
+        assertEquals(TrackStats(205_000, 300), stats[2])
 
         fun sorted(field: SortField) = ids(TrackSorting.sort(tracks, SortOrder(field, true), stats))
         assertEquals(listOf(2L, 3L, 1L), sorted(SortField.TIME_LISTENED))
-        // 2 and 3 have one counted play each: the tie goes by name.
-        assertEquals(listOf(2L, 3L, 1L), sorted(SortField.TIMES_PLAYED))
         assertEquals(listOf(2L, 3L, 1L), sorted(SortField.LAST_PLAYED))
-        assertEquals(listOf(1L, 3L, 2L), sorted(SortField.MOMENTS))
-        assertEquals(listOf(3L, 1L, 2L), sorted(SortField.MOMENTS_HEARD))
     }
 
     @Test
@@ -100,8 +78,10 @@ class TrackSortingTest {
 
     @Test
     fun `orders are stored and read back`() {
-        val order = SortOrder(SortField.MOMENTS_HEARD, descending = true)
+        val order = SortOrder(SortField.LAST_PLAYED, descending = true)
         assertEquals(order, SortOrder.decode(order.encode()))
         assertEquals(null, SortOrder.decode("nonsense:desc"))
+        // A sort that was taken out reads as none, so the list falls back to its default.
+        assertEquals(null, SortOrder.decode("moments:desc"))
     }
 }

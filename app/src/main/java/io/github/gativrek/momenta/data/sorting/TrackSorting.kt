@@ -3,7 +3,6 @@ package io.github.gativrek.momenta.data.sorting
 import io.github.gativrek.momenta.data.library.Track
 import io.github.gativrek.momenta.data.library.TrackFields
 import io.github.gativrek.momenta.data.listening.PlayRef
-import io.github.gativrek.momenta.data.moments.MomentEntity
 
 /** What a list of songs can be sorted by. */
 enum class SortField(
@@ -18,12 +17,8 @@ enum class SortField(
     ALBUM("album", descendingFirst = false),
     DATE_ADDED("date_added", descendingFirst = true),
     LENGTH("length", descendingFirst = true),
-    FILE_SIZE("file_size", descendingFirst = true),
     TIME_LISTENED("time_listened", descendingFirst = true),
-    TIMES_PLAYED("times_played", descendingFirst = true),
     LAST_PLAYED("last_played", descendingFirst = true),
-    MOMENTS("moments", descendingFirst = true),
-    MOMENTS_HEARD("moments_heard", descendingFirst = true),
     ;
 
     companion object {
@@ -53,16 +48,11 @@ data class SortOrder(
     }
 }
 
-/** What the listening log and Moments say about one track, for sorting. */
+/** What the listening log says about one track, for sorting. */
 data class TrackStats(
     val listenedMs: Long = 0,
-    /** Listens that counted: [PlayMatching.COUNTED_MS] or more, or to the end. */
-    val plays: Int = 0,
     /** Epoch ms of the latest listen, 0 if never. */
     val lastPlayedAt: Long = 0,
-    val moments: Int = 0,
-    /** Times its Moments were heard all the way through, all added up. */
-    val momentsHeard: Int = 0,
 ) {
     companion object {
         val NONE = TrackStats()
@@ -100,19 +90,14 @@ object TrackSorting {
     fun stats(
         tracks: List<Track>,
         plays: List<PlayRef>,
-        momentsByTrack: Map<Long, List<MomentEntity>>,
     ): Map<Long, TrackStats> {
         val playsByTrack = PlayMatching.byTrack(tracks, plays)
         return tracks.associate { track ->
             val heard = playsByTrack[track.id].orEmpty()
-            val moments = momentsByTrack[track.id].orEmpty()
             track.id to
                 TrackStats(
                     listenedMs = heard.sumOf { it.listenedMs },
-                    plays = heard.count(PlayMatching::counts),
                     lastPlayedAt = heard.maxOfOrNull { it.startedAt } ?: 0,
-                    moments = moments.size,
-                    momentsHeard = moments.sumOf { it.heardCount },
                 )
         }
     }
@@ -166,12 +151,8 @@ object TrackSorting {
                 SortField.ALBUM -> return textComparator(descending) { it.album }
                 SortField.DATE_ADDED -> compareBy { it.dateAddedSeconds }
                 SortField.LENGTH -> compareBy { it.durationMs }
-                SortField.FILE_SIZE -> compareBy { it.sizeBytes }
                 SortField.TIME_LISTENED -> compareBy { of(it).listenedMs }
-                SortField.TIMES_PLAYED -> compareBy { of(it).plays }
                 SortField.LAST_PLAYED -> compareBy { of(it).lastPlayedAt }
-                SortField.MOMENTS -> compareBy { of(it).moments }
-                SortField.MOMENTS_HEARD -> compareBy { of(it).momentsHeard }
             }
         return if (descending) ascending.reversed() else ascending
     }

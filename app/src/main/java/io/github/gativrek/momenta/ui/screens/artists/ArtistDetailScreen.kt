@@ -1,7 +1,9 @@
 package io.github.gativrek.momenta.ui.screens.artists
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,23 +16,31 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gativrek.momenta.R
+import io.github.gativrek.momenta.data.images.CustomImages
 import io.github.gativrek.momenta.data.library.Album
 import io.github.gativrek.momenta.data.library.Artist
 import io.github.gativrek.momenta.ui.components.DetailTopBar
 import io.github.gativrek.momenta.ui.components.Loadable
 import io.github.gativrek.momenta.ui.components.LoadingBox
+import io.github.gativrek.momenta.ui.components.PictureMenu
 import io.github.gativrek.momenta.ui.components.PlayShuffleButtons
 import io.github.gativrek.momenta.ui.components.QueueActions
 import io.github.gativrek.momenta.ui.components.TrackRow
+import io.github.gativrek.momenta.ui.components.customImage
+import io.github.gativrek.momenta.ui.components.customImages
+import io.github.gativrek.momenta.ui.components.rememberImagePicker
 import io.github.gativrek.momenta.ui.screens.ArtistDetailViewModel
 import io.github.gativrek.momenta.ui.screens.LibraryViewModels
 import io.github.gativrek.momenta.ui.screens.albums.AlbumCard
+import kotlinx.coroutines.launch
 
 @Composable
 fun ArtistDetailScreen(
@@ -79,15 +89,37 @@ fun ArtistDetailContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
-        DetailTopBar(title = artist.name ?: stringResource(R.string.unknown_artist), onBack = onBack)
+        val key = CustomImages.artistKey(artist.name)
+        val pick = rememberImagePicker(key)
+        val hasPicture = customImage(key) != null
+        val store = customImages()
+        val scope = rememberCoroutineScope()
+        DetailTopBar(
+            title = artist.name ?: stringResource(R.string.unknown_artist),
+            onBack = onBack,
+            actions = {
+                PictureMenu(
+                    hasPicture = hasPicture,
+                    onChange = pick,
+                    onRemove = { scope.launch { store.clear(key) } },
+                )
+            },
+        )
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             item(key = "summary", contentType = "summary") {
-                Text(
-                    text = artistSummary(artist),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, top = 4.dp),
-                )
+                Row(
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Tapping the avatar picks a picture, as does the menu.
+                    ArtistAvatar(name = artist.name, size = 96.dp, modifier = Modifier.clickable(onClick = pick))
+                    Text(
+                        text = artistSummary(artist),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp),
+                    )
+                }
             }
             item(key = "actions", contentType = "actions") {
                 PlayShuffleButtons(onPlayAll = { onPlay(0) }, onShuffle = onShuffle)

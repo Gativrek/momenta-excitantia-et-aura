@@ -4,14 +4,17 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -46,7 +50,6 @@ import io.github.gativrek.momenta.data.smart.SmartKind
 import io.github.gativrek.momenta.data.smart.SmartPlaylist
 import io.github.gativrek.momenta.data.smart.SmartPlaylists
 import io.github.gativrek.momenta.playback.PlayerConnection
-import io.github.gativrek.momenta.ui.components.ArtworkImage
 import io.github.gativrek.momenta.ui.components.DetailTopBar
 import io.github.gativrek.momenta.ui.components.Loadable
 import io.github.gativrek.momenta.ui.components.LoadingBox
@@ -125,14 +128,14 @@ private val SmartKind.description: Int?
 private val SmartKind.icon: Int
     get() =
         when (this) {
-            SmartKind.ON_REPEAT -> R.drawable.ic_repeat
-            SmartKind.MOST_PLAYED -> R.drawable.ic_aura
-            SmartKind.RECENTLY_ADDED -> R.drawable.ic_plus
-            SmartKind.FORGOTTEN -> R.drawable.ic_sleep_timer
-            SmartKind.NEVER_PLAYED -> R.drawable.ic_play
+            SmartKind.ON_REPEAT -> R.drawable.ic_smart_on_repeat
+            SmartKind.MOST_PLAYED -> R.drawable.ic_smart_most_played
+            SmartKind.RECENTLY_ADDED -> R.drawable.ic_smart_recently_added
+            SmartKind.FORGOTTEN -> R.drawable.ic_smart_forgotten
+            SmartKind.NEVER_PLAYED -> R.drawable.ic_smart_never_played
         }
 
-/** The smart playlists as rows, for the top of the Playlists tab. Nothing until they're worked out. */
+/** The five smart playlists as a row of fixed tiles, for the top of the Playlists tab. Nothing until they're worked out. */
 @Composable
 fun SmartPlaylistRows(
     onOpen: (SmartKind) -> Unit,
@@ -142,7 +145,12 @@ fun SmartPlaylistRows(
     val lists = (state as? Loadable.Ready)?.value ?: return
     Column {
         SectionLabel(R.string.smart_playlists)
-        lists.forEach { list -> SmartRow(list, onClick = { onOpen(list.kind) }) }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(lists, key = { it.kind.key }) { list -> SmartTile(list, onClick = { onOpen(list.kind) }) }
+        }
         SectionLabel(R.string.playlists_yours)
     }
 }
@@ -155,53 +163,68 @@ private fun SectionLabel(
         text = stringResource(text),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 
+/** A smart playlist's tile: always its own image, whatever is in it, so the five are easy to tell apart. */
 @Composable
-private fun SmartRow(
+private fun SmartTile(
     list: SmartPlaylist,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val cover = list.tracks.firstOrNull()
-        if (cover != null) {
-            ArtworkImage(track = cover, size = 56.dp)
-        } else {
-            Box(
-                modifier =
-                    Modifier
-                        .size(56.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(list.kind.icon),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
+    val colors = MaterialTheme.colorScheme
+    val (back, front) =
+        when (list.kind) {
+            SmartKind.ON_REPEAT, SmartKind.FORGOTTEN -> colors.primaryContainer to colors.onPrimaryContainer
+            SmartKind.MOST_PLAYED, SmartKind.NEVER_PLAYED -> colors.tertiaryContainer to colors.onTertiaryContainer
+            SmartKind.RECENTLY_ADDED -> colors.secondaryContainer to colors.onSecondaryContainer
         }
-        Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(stringResource(list.kind.title), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text =
-                    if (list.tracks.isEmpty()) {
-                        stringResource(R.string.smart_nothing_yet)
-                    } else {
-                        pluralStringResource(R.plurals.song_count, list.tracks.size, list.tracks.size)
-                    },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Column(
+        modifier =
+            Modifier
+                .width(TILE)
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClick = onClick),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(TILE)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(back),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(list.kind.icon),
+                contentDescription = null,
+                tint = front,
+                modifier = Modifier.size(TILE / 2),
             )
         }
+        Text(
+            text = stringResource(list.kind.title),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        Text(
+            text =
+                if (list.tracks.isEmpty()) {
+                    stringResource(R.string.smart_nothing_yet)
+                } else {
+                    pluralStringResource(R.plurals.song_count, list.tracks.size, list.tracks.size)
+                },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
+
+private val TILE = 112.dp
 
 /** One smart playlist: what it is, Play / Shuffle, its songs, and "Save as playlist". */
 @Composable

@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gativrek.momenta.R
+import io.github.gativrek.momenta.data.images.CustomImages
 import io.github.gativrek.momenta.data.playlists.PlaylistDetail
 import io.github.gativrek.momenta.data.playlists.PlaylistItem
 import io.github.gativrek.momenta.data.sorting.SortField
@@ -47,13 +46,18 @@ import io.github.gativrek.momenta.ui.components.DetailTopBar
 import io.github.gativrek.momenta.ui.components.DragHandle
 import io.github.gativrek.momenta.ui.components.Loadable
 import io.github.gativrek.momenta.ui.components.LoadingBox
+import io.github.gativrek.momenta.ui.components.PictureMenu
 import io.github.gativrek.momenta.ui.components.PlayShuffleButtons
 import io.github.gativrek.momenta.ui.components.ReorderState
 import io.github.gativrek.momenta.ui.components.SortControl
 import io.github.gativrek.momenta.ui.components.SwipeToRemove
+import io.github.gativrek.momenta.ui.components.customImage
+import io.github.gativrek.momenta.ui.components.customImages
+import io.github.gativrek.momenta.ui.components.rememberImagePicker
 import io.github.gativrek.momenta.ui.components.reorderDragged
 import io.github.gativrek.momenta.ui.components.reorderGestures
 import io.github.gativrek.momenta.ui.format.formatDuration
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlaylistDetailScreen(
@@ -146,8 +150,31 @@ fun PlaylistDetailContent(
 
     val manual = order == SortOrder.PLAYLIST_DEFAULT
     Column(modifier.fillMaxSize()) {
-        DetailTopBar(title = playlist.name, onBack = onBack, actions = { PlaylistMenu(onRename, onDelete) })
+        val key = CustomImages.playlistKey(playlist.id)
+        val pick = rememberImagePicker(key)
+        val hasPicture = customImage(key) != null
+        val store = customImages()
+        DetailTopBar(
+            title = playlist.name,
+            onBack = onBack,
+            actions = {
+                PictureMenu(
+                    hasPicture = hasPicture,
+                    onChange = pick,
+                    onRemove = { scope.launch { store.clear(key) } },
+                ) { close -> PlaylistMenuItems(onRename, onDelete, close) }
+            },
+        )
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+            item(key = "cover", contentType = "cover") {
+                // Tapping the cover picks a picture, as does the menu.
+                PlaylistCover(
+                    id = playlist.id,
+                    firstTrack = playlist.playable.firstOrNull(),
+                    size = 96.dp,
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp).clickable(onClick = pick),
+                )
+            }
             item(key = "summary", contentType = "summary") { Summary(playlist, order, onSortChange) }
             if (playlist.playable.isNotEmpty()) {
                 item(key = "actions", contentType = "actions") {
@@ -234,34 +261,27 @@ private fun Summary(
 }
 
 @Composable
-private fun PlaylistMenu(
+private fun PlaylistMenuItems(
     onRename: () -> Unit,
     onDelete: () -> Unit,
+    close: () -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.playlist_rename)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
-                onClick = {
-                    open = false
-                    onRename()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.playlist_delete)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
-                onClick = {
-                    open = false
-                    onDelete()
-                },
-            )
-        }
-    }
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.playlist_rename)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+        onClick = {
+            close()
+            onRename()
+        },
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.playlist_delete)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+        onClick = {
+            close()
+            onDelete()
+        },
+    )
 }
 
 /** A playlist entry. Missing ones stay in place, dimmed, with a "Missing" label instead of a cover. */

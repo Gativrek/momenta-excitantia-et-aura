@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.gativrek.momenta.data.library.LibraryRepository
 import io.github.gativrek.momenta.data.listening.ListeningDao
-import io.github.gativrek.momenta.data.moments.MomentsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -26,12 +25,11 @@ class SortingRepository(
     private val dataStore: DataStore<Preferences>,
     library: LibraryRepository,
     listening: ListeningDao,
-    moments: MomentsRepository,
     private val scope: CoroutineScope,
 ) {
-    /** Every track's listening and Moment numbers, refreshed as the log and Moments change. */
+    /** Every track's listening numbers, refreshed as the log changes. */
     val stats: Flow<Map<Long, TrackStats>> =
-        combine(library.tracks, listening.observePlays(), moments.byTrack, TrackSorting::stats)
+        combine(library.tracks, listening.observePlays(), TrackSorting::stats)
             .flowOn(Dispatchers.Default)
             .shareIn(scope, SharingStarted.WhileSubscribed(KEEP_ALIVE_MS), replay = 1)
 

@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.gativrek.momenta.App
 import io.github.gativrek.momenta.AppContainer
+import io.github.gativrek.momenta.data.images.CustomImages
 import io.github.gativrek.momenta.data.library.LibraryRepository
 import io.github.gativrek.momenta.data.playlists.PlaylistDetail
 import io.github.gativrek.momenta.data.playlists.PlaylistItem
@@ -52,6 +53,7 @@ class PlaylistDetailViewModel(
     private val playlists: PlaylistRepository,
     private val sorting: SortingRepository,
     private val player: PlayerConnection,
+    private val images: CustomImages,
     private val playlistId: Long,
 ) : ViewModel() {
     val order: StateFlow<SortOrder> =
@@ -90,7 +92,11 @@ class PlaylistDetailViewModel(
 
     fun rename(name: String) = launch { playlists.rename(playlistId, name) }
 
-    fun delete() = launch { playlists.delete(playlistId) }
+    fun delete() =
+        launch {
+            playlists.delete(playlistId)
+            images.clear(CustomImages.playlistKey(playlistId))
+        }
 
     fun move(
         from: Int,
@@ -157,6 +163,7 @@ object PlaylistViewModels {
                     container.playlistRepository,
                     container.sorting,
                     container.playerConnection,
+                    container.customImages,
                     requireNotNull(createSavedStateHandle().get<Long>(NavArgs.PLAYLIST_ID)),
                 )
             }

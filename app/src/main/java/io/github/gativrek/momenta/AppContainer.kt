@@ -3,6 +3,7 @@ package io.github.gativrek.momenta
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
+import io.github.gativrek.momenta.data.images.CustomImages
 import io.github.gativrek.momenta.data.library.LibraryFoldersStore
 import io.github.gativrek.momenta.data.library.LibraryRepository
 import io.github.gativrek.momenta.data.library.MediaStoreSource
@@ -68,7 +69,6 @@ class AppContainer(
             },
             libraryRepository,
             database.listeningDao(),
-            momentsRepository,
             applicationScope,
         )
     }
@@ -93,6 +93,11 @@ class AppContainer(
     }
 
     val database: MomentaDatabase by lazy { MomentaDatabase.create(appContext) }
+
+    /** Pictures picked for artists and playlists, kept in the app's own storage. */
+    val customImages: CustomImages by lazy {
+        CustomImages(java.io.File(appContext.filesDir, "images"), appContext.contentResolver)
+    }
 
     val playlistRepository: PlaylistRepository by lazy {
         PlaylistRepository(database.playlistDao(), libraryRepository, applicationScope)

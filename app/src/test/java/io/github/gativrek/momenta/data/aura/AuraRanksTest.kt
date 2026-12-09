@@ -59,8 +59,8 @@ class AuraRanksTest {
         val listens =
             listOf(
                 listen(at(2026, 9, 3), 30),
-                listen(at(2026, 10, 1), 13 * 60),
-                listen(at(2026, 10, 31), 13 * 60, album = "Relink OST"),
+                listen(at(2026, 10, 1), 6 * 60),
+                listen(at(2026, 10, 31), 6 * 60, album = "Relink OST"),
                 listen(at(2026, 11, 2), 2 * 60),
             )
         val profile = AuraStats.profile(listens, now, zone)
@@ -68,7 +68,7 @@ class AuraRanksTest {
         assertEquals(2 * 60 * 60_000L, profile.thisMonth.listenedMs)
         assertEquals(1, profile.thisMonth.rank.tier)
         assertEquals(listOf(YearMonth.of(2026, 10), YearMonth.of(2026, 9)), profile.pastMonths.map { it.month })
-        // 26 h in October: Main Character.
+        // 12 h in October: Main Character (10 h).
         assertEquals(
             4,
             profile.pastMonths
@@ -86,7 +86,7 @@ class AuraRanksTest {
 
     @Test
     fun `a new month starts at the bottom`() {
-        val profile = AuraStats.profile(listOf(listen(at(2026, 10, 15), 100 * 60)), now, zone)
+        val profile = AuraStats.profile(listOf(listen(at(2026, 10, 15), 50 * 60)), now, zone)
         assertEquals(0L, profile.thisMonth.listenedMs)
         assertEquals(0, profile.thisMonth.rank.tier)
         assertEquals(AuraRanks.TOP, profile.bestRank)

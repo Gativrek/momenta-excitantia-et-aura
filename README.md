@@ -4,13 +4,13 @@
 
 No streaming, no accounts, no network permission. It finds the music on your device and plays it reliably: in the background, with the screen off, over Bluetooth, and it gets out of the way when something else needs the speaker.
 
-> **Status:** v1.1.0. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
+> **Status:** v1.1.1. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
 
 ## Features
 
 - **Local library:** reads audio from the device's MediaStore (MP3, FLAC, M4A/AAC, OGG/Opus, WAV)
 - **Browse** by song, album, artist and folder
-- **Sorting:** order songs and playlists by name, artist, album, date added, length, file size, time listened, times played, last played, Moments or Moments heard, either way round. Each list remembers its own order
+- **Sorting:** order songs and playlists by name, artist, album, date added, length, time listened or last played, either way round. Each list remembers its own order
 - **Library folders:** choose which folders count as music. Messaging apps (WhatsApp, Telegram and the like), voice recorders and ringtones start out left out
 - **Search** across songs, albums and artists (ignores case and accents)
 - **Background playback** through a foreground media service, with lock-screen and notification controls
@@ -18,7 +18,8 @@ No streaming, no accounts, no network permission. It finds the music on your dev
 - **Audio focus:** pauses for calls and other apps, ducks for navigation prompts
 - **Pauses when headphones are unplugged** or Bluetooth disconnects
 - **Playlists:** create, rename, reorder and delete
-- **Smart playlists,** kept up to date from what you listen to: On repeat, Most played, Recently added, Forgotten favourites and Never played. Save any of them as a normal playlist
+- **Smart playlists,** kept up to date from what you listen to: On repeat, Most played, Recently added, Forgotten favourites and Never played. They sit in a row at the top of Playlists, each with its own image. Save any of them as a normal playlist
+- **Pictures for artists and playlists:** pick one from your phone (copied into the app, so it stays if the original goes). A playlist without one shows its first song's cover
 - **Queue:** shuffle, repeat (off/all/one), reorder and remove upcoming tracks, and scroll up to see what already played
 - **Shuffle that remembers:** songs you haven't heard in a while tend to come up first, while every song still plays once
 - **Encore:** one tap next to the bolt and the song plays once more before the queue moves on
@@ -37,7 +38,7 @@ No streaming, no accounts, no network permission. It finds the music on your dev
 - **Album and song themes:** pin a theme to an album, or to a single song, and the whole app wears it while that plays. A song's own theme wins over its album's
 - **Liner notes:** a private note on a song or album, shown softly on Now Playing
 - **Listening history,** kept on the phone and nowhere else
-- **Your Aura:** a rank you earn each month by minutes listened, each with its own emblem, from Static up to The Aura Farmer, back to Static on the 1st (stay there over a week and you're Larper Larry). Below it, what your listening says about you, worked out on the phone: past months' ranks and eras, time in hype inside your Moments, your most played songs and artists, and what played on this day in earlier years. Share it as a full-HD card drawn in your own theme, through the share sheet, with no internet involved
+- **Your Aura:** a rank you earn each month by minutes listened, each with its own emblem, from Static up to The Aura Farmer at 40 hours, back to Static on the 1st (stay there over a week and you're Larper Larry). Below it, what your listening says about you, worked out on the phone: past months' ranks and eras, time in hype inside your Moments, your most played songs and artists, and what played on this day in earlier years. Share it as a full-HD card drawn in your own theme, through the share sheet, with no internet involved
 
 ## Tech stack
 

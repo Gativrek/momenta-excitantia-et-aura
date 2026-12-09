@@ -11,8 +11,8 @@ enum class TopLevelDestination(
     @param:DrawableRes val iconRes: Int,
 ) {
     Songs("songs", R.string.nav_songs, R.drawable.ic_nav_songs),
-    Albums("albums", R.string.nav_albums, R.drawable.ic_nav_albums),
-    Artists("artists", R.string.nav_artists, R.drawable.ic_nav_artists),
-    Folders("folders", R.string.nav_folders, R.drawable.ic_nav_folders),
     Playlists("playlists", R.string.nav_playlists, R.drawable.ic_nav_playlists),
+    Artists("artists", R.string.nav_artists, R.drawable.ic_nav_artists),
+    Albums("albums", R.string.nav_albums, R.drawable.ic_nav_albums),
+    Folders("folders", R.string.nav_folders, R.drawable.ic_nav_folders),
 }

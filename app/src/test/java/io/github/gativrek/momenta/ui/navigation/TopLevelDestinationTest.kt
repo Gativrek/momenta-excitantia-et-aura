@@ -7,7 +7,7 @@ class TopLevelDestinationTest {
     @Test
     fun `bottom bar has the five library tabs in order`() {
         assertEquals(
-            listOf("songs", "albums", "artists", "folders", "playlists"),
+            listOf("songs", "playlists", "artists", "albums", "folders"),
             TopLevelDestination.entries.map { it.route },
         )
     }

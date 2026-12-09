@@ -31,6 +31,33 @@ fun ArtworkImage(
     modifier: Modifier = Modifier,
 ) = ArtworkImage(artwork = artworkModel(track), size = size, modifier = modifier)
 
+/** A picture the owner picked (see CustomImages), in the same frame as cover art. */
+@Composable
+fun PictureImage(
+    picture: java.io.File,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .size(size)
+                .clip(artworkShape(size))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        AsyncImage(
+            model = picture,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@Composable
+private fun artworkShape(size: Dp) =
+    if (LocalThemeSpec.current.edge == Edge.Sharp) CutCornerShape(size / 10) else RoundedCornerShape(size / 8)
+
 /**
  * Cover art in a square with the theme's corners (cut or rounded). The line-icon note underneath shows while loading and
  * stays visible when there is no art (the image simply never draws over it).
@@ -45,15 +72,8 @@ fun ArtworkImage(
         modifier =
             modifier
                 .size(size)
-                .clip(
-                    if (LocalThemeSpec.current.edge ==
-                        Edge.Sharp
-                    ) {
-                        CutCornerShape(size / 10)
-                    } else {
-                        RoundedCornerShape(size / 8)
-                    },
-                ).background(MaterialTheme.colorScheme.surfaceVariant),
+                .clip(artworkShape(size))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

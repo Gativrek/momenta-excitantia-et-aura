@@ -90,10 +90,6 @@ private val SortField.label: Int
             SortField.ALBUM -> R.string.sort_album
             SortField.DATE_ADDED -> R.string.sort_date_added
             SortField.LENGTH -> R.string.sort_length
-            SortField.FILE_SIZE -> R.string.sort_file_size
             SortField.TIME_LISTENED -> R.string.sort_time_listened
-            SortField.TIMES_PLAYED -> R.string.sort_times_played
             SortField.LAST_PLAYED -> R.string.sort_last_played
-            SortField.MOMENTS -> R.string.sort_moments
-            SortField.MOMENTS_HEARD -> R.string.sort_moments_heard
         }
