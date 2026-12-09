@@ -56,8 +56,9 @@ object ShuffleWeights {
     ): Map<Long, Long> =
         PlayMatching
             .byTrack(tracks, plays)
-            .mapNotNull { (id, list) -> list.filter(PlayMatching::counts).maxOfOrNull { it.startedAt }?.let { id to it } }
-            .toMap()
+            .mapNotNull { (id, list) ->
+                list.filter(PlayMatching::counts).maxOfOrNull { it.startedAt }?.let { id to it }
+            }.toMap()
 
     private const val MIN_WEIGHT = 1e-6
 }

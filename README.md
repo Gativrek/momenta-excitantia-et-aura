@@ -68,7 +68,15 @@ cd momenta-excitantia-et-aura
 # APK: app/build/outputs/apk/debug/
 ```
 
-Release builds are signed from a local `keystore.properties` in the project root (gitignored) or from environment variables of the same names: `MOMENTA_KEYSTORE`, `MOMENTA_KEYSTORE_PASSWORD`, `MOMENTA_KEY_ALIAS`, `MOMENTA_KEY_PASSWORD`. Without them, `./gradlew assembleRelease` builds an unsigned APK.
+Release builds are signed from a local `keystore.properties` in the project root (gitignored) or from environment variables of the same names: `MOMENTA_KEYSTORE`, `MOMENTA_KEYSTORE_PASSWORD`, `MOMENTA_KEY_ALIAS`, `MOMENTA_KEY_PASSWORD`. Without them, `./gradlew assembleRelease` refuses to build (see below).
+
+### Releasing
+
+Releases are tracked by [Obtainium](https://github.com/ImranR98/Obtainium), which installs each new GitHub release over the old one. That only works if every release raises both `versionName` and `versionCode` in `app/build.gradle.kts`, is tagged `v` plus the versionName (e.g. `v1.2.0`), has one signed APK attached, and is signed with the same key (certificate SHA-256 `e0daa244…98ad2c`). `./gradlew assembleRelease` runs `checkRelease` first and stops with the reason if any of that would break: a version not higher than the last tag, a rebuild of a released tag with uncommitted changes, or a missing or different key. Debug builds, tests and lint don't run it. Run it on its own with `./gradlew checkRelease`.
+
+1. Raise `versionName` and `versionCode`, then `./gradlew assembleRelease`
+2. Commit, then `git tag -a v1.2.0 -m "Momenta v1.2.0"` and push the commit and the tag
+3. `gh release create v1.2.0 momenta-v1.2.0.apk`, with the APK from `app/build/outputs/apk/release/` renamed
 
 ## Permissions
 

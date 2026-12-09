@@ -93,6 +93,7 @@ object AuraStats {
     ): AuraProfile {
         val today = date(now, zone)
         val currentMonth = YearMonth.from(today)
+
         // Static since the 1st for more than a week, or a whole earlier month at Static.
         fun larry(
             month: YearMonth,
@@ -125,7 +126,11 @@ object AuraStats {
             topArtists = artistTotals(listens).take(TOP_ARTISTS),
             onThisDay = onThisDay(listens, date(now, zone), zone),
             thisMonth = monthRank(currentMonth),
-            pastMonths = byMonth.keys.filter { it < currentMonth }.sortedDescending().map(::monthRank),
+            pastMonths =
+                byMonth.keys
+                    .filter { it < currentMonth }
+                    .sortedDescending()
+                    .map(::monthRank),
         )
     }
 

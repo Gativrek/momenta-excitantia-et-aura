@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.security.KeyStore
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -12,8 +14,8 @@ plugins {
 
 /**
  * Release signing, read from `keystore.properties` in the project root (gitignored) or from
- * environment variables of the same names, so no secret is ever committed. Without them the
- * release APK is built unsigned.
+ * environment variables of the same names, so no secret is ever committed. Without them a
+ * release APK isn't built at all: checkRelease (below) stops it.
  */
 val signingProps =
     Properties().apply {
@@ -92,6 +94,108 @@ kotlin {
 
 // Make the documented check command (`./gradlew lint test assembleDebug`) include ktlint.
 tasks.named("lint") { dependsOn("ktlintCheck") }
+
+/*
+ * Release check: Obtainium (and Android itself) only update the installed app if every
+ * release has a higher versionName and versionCode than the last, is tagged v<versionName>,
+ * and is signed with the same key. Packaging a release APK fails if any of that is off.
+ * Debug builds, tests and lint (all CI runs) are not affected.
+ */
+val releaseCertSha256 = "e0daa244a200b09a40eee56dc6628fd29b755e7d21eb40caa83085b74298ad2c"
+
+fun git(vararg args: String): String =
+    providers
+        .exec {
+            commandLine("git", *args)
+            isIgnoreExitValue = true
+        }.standardOutput.asText
+        .get()
+        .trim()
+
+fun semver(text: String): List<Int>? =
+    Regex("""^v?(\d+)\.(\d+)\.(\d+)$""")
+        .matchEntire(text)
+        ?.groupValues
+        ?.drop(1)
+        ?.map(String::toInt)
+
+val semverOrder =
+    Comparator<List<Int>> { a, b -> a.zip(b).map { (x, y) -> x.compareTo(y) }.firstOrNull { it != 0 } ?: 0 }
+
+/** Every problem with releasing this build, empty if there are none. Worked out at configuration time. */
+val releaseProblems: List<String> =
+    run {
+        val problems = mutableListOf<String>()
+        val name = android.defaultConfig.versionName.orEmpty()
+        val code = android.defaultConfig.versionCode ?: 0
+        val tag = "v$name"
+        if (semver(name) == null) problems += "versionName \"$name\" must look like 1.2.3."
+
+        // Signing: the same key as every earlier release.
+        val keystore = releaseKeystore
+        val storePassword = signingValue("MOMENTA_KEYSTORE_PASSWORD")
+        if (keystore == null || storePassword.isNullOrEmpty()) {
+            problems += "No release key: fill in keystore.properties (see README)."
+        } else {
+            val sha256 =
+                runCatching {
+                    val store = KeyStore.getInstance(keystore, storePassword.toCharArray())
+                    val cert = store.getCertificate(signingValue("MOMENTA_KEY_ALIAS")) ?: error("no such key alias")
+                    MessageDigest
+                        .getInstance("SHA-256")
+                        .digest(cert.encoded)
+                        .joinToString("") { "%02x".format(it) }
+                }
+            sha256.exceptionOrNull()?.let { problems += "Couldn't read the release key: ${it.message}" }
+            sha256.getOrNull()?.takeIf { it != releaseCertSha256 }?.let {
+                problems +=
+                    "keystore.properties points at a different key ($it). Updates only install over a release signed with $releaseCertSha256."
+            }
+        }
+
+        // Versions: higher than the last release, or a rebuild of exactly the tagged commit.
+        val tags = git("tag", "--list", "v*").lines().filter { semver(it) != null }
+        val atHead = git("tag", "--points-at", "HEAD").lines()
+        if (tag in tags) {
+            if (tag !in atHead) {
+                problems += "$tag is already released from another commit. Raise versionName and versionCode."
+            } else if (git("status", "--porcelain", "--untracked-files=no").isNotEmpty()) {
+                problems += "Rebuilding $tag with uncommitted changes: the APK wouldn't match the tag."
+            }
+        } else {
+            val latest = tags.maxWithOrNull(compareBy(semverOrder) { semver(it)!! })
+            if (latest != null) {
+                val ours = semver(name)
+                if (ours != null && semverOrder.compare(ours, semver(latest)!!) <= 0) {
+                    problems += "versionName $name isn't higher than the last release, $latest."
+                }
+                val lastCode =
+                    Regex("""versionCode\s*=\s*(\d+)""")
+                        .find(git("show", "$latest:app/build.gradle.kts"))
+                        ?.groupValues
+                        ?.get(1)
+                        ?.toInt()
+                if (lastCode != null && code <= lastCode) {
+                    problems += "versionCode $code isn't higher than $latest's ($lastCode)."
+                }
+            }
+        }
+        problems
+    }
+
+val checkRelease by tasks.registering {
+    description = "Checks that this build can be released as an update (versions, tag, signing key)."
+    val problems = releaseProblems
+    doLast {
+        if (problems.isNotEmpty()) {
+            throw GradleException("Not releasable:\n" + problems.joinToString("\n") { "  - $it" })
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "packageRelease" || name == "signReleaseBundle") dependsOn(checkRelease)
+}
 
 // Room writes the schema of every database version here; checked in, so future
 // migrations can be written and tested against the real old schema.

@@ -69,9 +69,19 @@ class AuraRanksTest {
         assertEquals(1, profile.thisMonth.rank.tier)
         assertEquals(listOf(YearMonth.of(2026, 10), YearMonth.of(2026, 9)), profile.pastMonths.map { it.month })
         // 26 h in October: Main Character.
-        assertEquals(4, profile.pastMonths.first().rank.tier)
+        assertEquals(
+            4,
+            profile.pastMonths
+                .first()
+                .rank.tier,
+        )
         assertEquals(4, profile.bestRank.tier)
-        assertEquals(0, profile.pastMonths.last().rank.tier)
+        assertEquals(
+            0,
+            profile.pastMonths
+                .last()
+                .rank.tier,
+        )
     }
 
     @Test
