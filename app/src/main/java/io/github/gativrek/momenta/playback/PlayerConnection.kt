@@ -181,6 +181,16 @@ class PlayerConnection(
         playTracks(ShuffleWeights.shuffled(tracks) { ShuffleWeights.weight(last[it.id], now) }, 0)
     }
 
+    /** Plays [seed] with the whole [library] queued after it, as [SearchQueue] orders it. */
+    fun playFromSearch(
+        seed: Track,
+        library: List<Track>,
+    ) {
+        val last = lastPlayed()
+        val now = System.currentTimeMillis()
+        playTracks(SearchQueue.build(seed, library, { ShuffleWeights.weight(last[it.id], now) }), 0)
+    }
+
     /** Replace the queue with [tracks] and start playing at [startIndex], [startPositionMs] into it. */
     fun playTracks(
         tracks: List<Track>,

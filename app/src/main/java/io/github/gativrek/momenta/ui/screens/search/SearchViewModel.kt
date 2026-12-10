@@ -20,8 +20,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** What the search screen shows: the query as typed, and results for it (null until the first search). */
 data class SearchUiState(
@@ -31,7 +33,7 @@ data class SearchUiState(
 
 @OptIn(FlowPreview::class)
 class SearchViewModel(
-    library: LibraryRepository,
+    private val library: LibraryRepository,
     private val player: PlayerConnection,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -52,10 +54,9 @@ class SearchViewModel(
         savedState[KEY_QUERY] = value
     }
 
-    /** Plays [track] with the matching songs as the queue, so "next" stays inside the results. */
+    /** Plays [track], then its album, its artist and a shuffle of everything else ([SearchQueue]). */
     fun play(track: Track) {
-        val tracks = results.value?.tracks ?: listOf(track)
-        player.playTracks(tracks, tracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0))
+        viewModelScope.launch { player.playFromSearch(track, library.tracks.first()) }
     }
 
     val queueActions =

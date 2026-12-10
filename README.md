@@ -4,7 +4,7 @@
 
 No streaming, no accounts, no network permission. It finds the music on your device and plays it reliably: in the background, with the screen off, over Bluetooth, and it gets out of the way when something else needs the speaker.
 
-> **Status:** v1.1.1. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
+> **Status:** v1.1.2. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists; v1.1.2 a smarter queue for songs played from search. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
 
 ## Features
 
@@ -12,7 +12,7 @@ No streaming, no accounts, no network permission. It finds the music on your dev
 - **Browse** by song, album, artist and folder
 - **Sorting:** order songs and playlists by name, artist, album, date added, length, time listened or last played, either way round. Each list remembers its own order
 - **Library folders:** choose which folders count as music. Messaging apps (WhatsApp, Telegram and the like), voice recorders and ringtones start out left out
-- **Search** across songs, albums and artists (ignores case and accents)
+- **Search** across songs, albums and artists (ignores case and accents). Playing a song from the results queues the whole library: two songs that lean toward its album, two toward its artist, then the usual shuffle
 - **Background playback** through a foreground media service, with lock-screen and notification controls
 - **Bluetooth and headset buttons**, with track metadata on car and headset displays
 - **Audio focus:** pauses for calls and other apps, ducks for navigation prompts
