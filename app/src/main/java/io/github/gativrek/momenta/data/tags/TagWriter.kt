@@ -20,8 +20,27 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.RandomAccessFile
+import java.security.MessageDigest
 import kotlin.coroutines.resume
+
+/** Whether [a] and [b] hold the same bytes, by SHA-256 of each. Reads both to the end; closes neither. */
+internal fun sameContent(
+    a: InputStream,
+    b: InputStream,
+): Boolean = sha256(a).contentEquals(sha256(b))
+
+private fun sha256(input: InputStream): ByteArray {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val read = input.read(buffer)
+        if (read < 0) break
+        digest.update(buffer, 0, read)
+    }
+    return digest.digest()
+}
 
 /** What happened to a batch of edits. */
 data class TagWriteResult(
@@ -119,7 +138,11 @@ class TagWriter(
                     throw IOException("Original didn't verify after writing")
                 }
             } catch (e: Exception) {
+                // Put the original back. If that worked, nothing is left to repair, so the journal
+                // goes (else the next start would restore again, over any change made since). If
+                // restoring throws, journal and backup both stay for recover() to retry.
                 restore(uri, backup)
+                journal.delete()
                 throw e
             }
             journal.delete()
@@ -192,8 +215,10 @@ class TagWriter(
         backup: File,
     ) {
         overwrite(uri, backup)
-        val restored = resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
-        if (restored != backup.length()) throw IOException("Restore of $uri didn't verify")
+        // Byte for byte, not just by size: a bad write can be the right length.
+        val restored =
+            resolver.openInputStream(uri)?.use { original -> backup.inputStream().use { sameContent(original, it) } }
+        if (restored != true) throw IOException("Restore of $uri didn't verify")
     }
 
     /** Replaces the whole content of [uri] with [source], truncating any tail, and syncs it to disk. */
