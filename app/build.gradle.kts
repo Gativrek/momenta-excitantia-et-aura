@@ -92,8 +92,12 @@ kotlin {
     }
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 // Make the documented check command (`./gradlew lint test assembleDebug`) include ktlint.
-tasks.named("lint") { dependsOn("ktlintCheck") }
+tasks.named("lint") { dependsOn("ktlintCheck", ":core:ktlintCheck") }
 
 /*
  * Release check: Obtainium (and Android itself) only update the installed app if every
@@ -204,6 +208,7 @@ room {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

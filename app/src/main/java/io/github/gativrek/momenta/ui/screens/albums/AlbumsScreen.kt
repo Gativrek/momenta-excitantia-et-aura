@@ -102,8 +102,5 @@ fun AlbumCard(
 /** "Metallica", "Various artists" or "Unknown artist". */
 @Composable
 fun albumArtistLabel(album: Album): String =
-    when {
-        album.artist != null -> album.artist
-        album.isVarious -> stringResource(R.string.various_artists)
-        else -> stringResource(R.string.unknown_artist)
-    }
+    album.artist
+        ?: stringResource(if (album.isVarious) R.string.various_artists else R.string.unknown_artist)

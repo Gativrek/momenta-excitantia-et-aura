@@ -7,7 +7,7 @@ import java.util.Locale
  * Pure helpers that turn raw MediaStore column values into [Track] fields.
  * Kept free of Android types so they run in JVM unit tests.
  */
-internal object TrackFields {
+object TrackFields {
     /** MediaStore's placeholder for a missing artist/album tag. */
     private const val UNKNOWN = "<unknown>"
 
