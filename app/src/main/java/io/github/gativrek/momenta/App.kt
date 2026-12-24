@@ -26,6 +26,7 @@ class App :
         container = AppContainer(this)
         // A tag write interrupted by a crash or power cut left a file half-written: put it back.
         container.applicationScope.launch { container.tagWriter.recover() }
+        container.pcSync.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

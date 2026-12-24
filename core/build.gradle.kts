@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktlint)
 }
 
@@ -21,5 +22,6 @@ kotlin {
 dependencies {
     // Annotations only: the phone's database is built from these classes.
     api(libs.room.common)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }

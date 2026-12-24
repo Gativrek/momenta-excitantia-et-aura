@@ -66,6 +66,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The old schemas, for testing migrations on a device.
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
+
     testOptions {
         // JVM unit tests run against android.jar stubs. Return defaults instead of throwing so
         // pure mapping code that touches Media3/Bundle classes can still be tested without Robolectric.
@@ -233,6 +236,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
 }

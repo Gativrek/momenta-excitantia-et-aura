@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         playerConnection.connect()
+        container.pcSync.onAppOpened()
     }
 
     override fun onStop() {

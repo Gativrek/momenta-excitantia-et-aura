@@ -49,6 +49,12 @@ interface ListeningDao {
     @Query("SELECT COUNT(*) FROM plays")
     suspend fun playCount(): Int
 
+    @Query("SELECT * FROM songs ORDER BY id")
+    suspend fun allSongs(): List<SongEntity>
+
+    @Query("SELECT * FROM plays ORDER BY started_at, id")
+    suspend fun allPlays(): List<PlayEntity>
+
     /** Every listen, oldest first, with the song as it was last tagged: what the Aura profile reads. */
     @Query(
         """

@@ -1,9 +1,12 @@
 package io.github.gativrek.momenta.data.library
 
+import kotlinx.serialization.Serializable
+
 /**
  * One audio file from MediaStore. Pure Kotlin (no Android types) so sorting, grouping and
  * matching logic can be unit-tested on the JVM. Get its playable URI with [Track.contentUri].
  */
+@Serializable
 data class Track(
     /** MediaStore `_ID`. Not stable forever: it can change after a rescan or remount (see TrackMatcher). */
     val id: Long,

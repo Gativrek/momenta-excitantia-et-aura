@@ -15,6 +15,7 @@ import io.github.gativrek.momenta.data.settings.AppearanceStore
 import io.github.gativrek.momenta.data.settings.MomentsSettingsStore
 import io.github.gativrek.momenta.data.settings.ThemePinsStore
 import io.github.gativrek.momenta.data.sorting.SortingRepository
+import io.github.gativrek.momenta.data.sync.PcSync
 import io.github.gativrek.momenta.data.tags.TagWriter
 import io.github.gativrek.momenta.playback.PlaybackStateStore
 import io.github.gativrek.momenta.playback.PlayerConnection
@@ -135,6 +136,22 @@ class AppContainer(
         )
     }
 
+    /** Listening on the PC counted here, through a folder the user picks. */
+    val pcSync: PcSync by lazy {
+        PcSync(
+            resolver = appContext.contentResolver,
+            dataStore =
+                PreferenceDataStoreFactory.create(scope = applicationScope + Dispatchers.IO) {
+                    appContext.preferencesDataStoreFile(PC_SYNC_FILE)
+                },
+            database = database,
+            library = libraryRepository,
+            folders = libraryFolders,
+            appearance = appearanceStore,
+            scope = applicationScope,
+        )
+    }
+
     /** Connected/disconnected by MainActivity's onStart/onStop. */
     val playerConnection: PlayerConnection by lazy { PlayerConnection(appContext) { lastPlayed.value } }
 
@@ -178,6 +195,9 @@ class AppContainer(
         const val THEME_PINS_FILE = "theme_pins"
         const val LIBRARY_FOLDERS_FILE = "library_folders"
         const val SORTING_FILE = "sorting"
+
+        /** Also named in the backup rules: a folder grant means nothing on another phone. */
+        const val PC_SYNC_FILE = "pc_sync"
 
         /** Backed up like any setting: a theme is worth keeping on a new phone. */
         const val APPEARANCE_FILE = "appearance"

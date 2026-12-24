@@ -164,7 +164,10 @@ fun AuraScreen(
     ) { padding ->
         val p = profile ?: return@Scaffold
         if (p.isEmpty) {
-            EmptyAura(Modifier.padding(padding))
+            Column(Modifier.padding(padding)) {
+                EmptyAura(Modifier.weight(1f))
+                PcSyncEntry(Modifier.padding(bottom = 16.dp))
+            }
             return@Scaffold
         }
         LazyColumn(modifier = Modifier.padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -179,6 +182,7 @@ fun AuraScreen(
             topSongs(p)
             topArtists(p)
             onThisDay(p)
+            item(key = "pc_sync") { PcSyncEntry(Modifier.padding(top = 24.dp)) }
             item { Footer(p.since) }
         }
     }

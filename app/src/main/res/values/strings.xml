@@ -275,7 +275,17 @@
         <item quantity="one">A year ago today</item>
         <item quantity="other">%d years ago today</item>
     </plurals>
-    <string name="aura_footer">Since %1$s. Worked out on this phone, and kept on it.</string>
+    <string name="aura_footer">Since %1$s. Worked out on this phone.</string>
+    <string name="pc_sync">Listening on your PC</string>
+    <string name="pc_sync_off">Off. Turn it on to count music you play on your PC</string>
+    <string name="pc_sync_on">On</string>
+    <!-- %1$s is a relative time: "5 minutes ago". -->
+    <string name="pc_sync_last">On. Folder checked %1$s</string>
+    <string name="pc_sync_failed">Can’t use the folder. Pick it again</string>
+    <string name="pc_sync_body">Pick a folder that a sync app shares with your PC. Momenta keeps your library, listening history and theme there for Momenta on the PC, and adds what you hear on the PC to your Aura. Anyone who can open the folder can read them.</string>
+    <string name="pc_sync_pick">Pick a folder</string>
+    <string name="pc_sync_change">Change folder</string>
+    <string name="pc_sync_stop">Turn off</string>
     <string name="aura_empty_title">Your Aura is still blank</string>
     <string name="aura_empty_body">Play some music. What you listen to, and how, shows up here.</string>
     <string name="aura_card_title">My Aura</string>
