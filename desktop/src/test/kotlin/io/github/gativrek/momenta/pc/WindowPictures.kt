@@ -3,6 +3,7 @@ package io.github.gativrek.momenta.pc
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import io.github.gativrek.momenta.pc.ui.App
+import io.github.gativrek.momenta.pc.ui.Keys
 import io.github.gativrek.momenta.pc.ui.Page
 import io.github.gativrek.momenta.sync.PcSyncFormat
 import io.github.gativrek.momenta.sync.PhoneData
@@ -90,7 +91,8 @@ class WindowPictures {
         height: Int = 800,
         query: String = "",
     ) {
-        val scene = ImageComposeScene(width, height, Density(1f)) { App(momenta, covers, page, query) }
+        val keys = Keys(momenta.player)
+        val scene = ImageComposeScene(width, height, Density(1f)) { App(momenta, covers, keys, page, query) }
         try {
             // Long enough for the covers to load and the CD to be part of the way round.
             repeat(12) {

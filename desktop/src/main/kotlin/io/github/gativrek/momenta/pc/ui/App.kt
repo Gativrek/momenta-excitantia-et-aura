@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -48,13 +49,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,6 +112,7 @@ private class Songs(
 fun App(
     momenta: MomentaPc,
     covers: Covers?,
+    keys: Keys,
     start: Page = Page.Songs,
     startQuery: String = "",
 ) {
@@ -122,7 +124,7 @@ fun App(
     var opened by remember { mutableStateOf<Opened?>(null) }
     var query by remember { mutableStateOf(startQuery) }
     var queueShown by remember { mutableStateOf(false) }
-    var searching by remember { mutableStateOf(false) }
+    var searchBounds by remember { mutableStateOf(Rect.Zero) }
     val searchFocus = remember { FocusRequester() }
     val focus = LocalFocusManager.current
 
@@ -136,22 +138,40 @@ fun App(
         focus.clearFocus()
     }
 
+    SideEffect {
+        keys.onSearch = { searchFocus.requestFocus() }
+        keys.onToggleQueue = { queueShown = !queueShown }
+        keys.onBack = {
+            when {
+                keys.typing || query.isNotEmpty() -> {
+                    query = ""
+                    focus.clearFocus()
+                    true
+                }
+                opened != null -> {
+                    opened = null
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
     CompositionLocalProvider(LocalCovers provides covers) {
         MomentaTheme(theme) {
             val glow by animateFloatAsState(if (state.inMoment) 1f else 0f, tween(GLOW_MS))
             Box(
-                Modifier.fillMaxSize().onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when {
-                        event.isCtrlPressed && event.key == Key.F -> searchFocus.requestFocus()
-                        event.isCtrlPressed && event.key == Key.DirectionRight && !searching -> player.next()
-                        event.isCtrlPressed && event.key == Key.DirectionLeft && !searching -> player.previous()
-                        event.key == Key.Spacebar && !searching -> player.togglePlaying()
-                        event.key == Key.Escape && query.isNotEmpty() -> query = ""
-                        event.key == Key.Escape && opened != null -> opened = null
-                        else -> return@onPreviewKeyEvent false
+                // A click anywhere else is done with searching: the space bar pauses again.
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val at = event.changes.first().position
+                            if (event.type == PointerEventType.Press && keys.typing && at !in searchBounds) {
+                                focus.clearFocus()
+                            }
+                        }
                     }
-                    true
                 },
             ) {
                 ThemeBackdrop(theme, Modifier.fillMaxSize(), glow = { glow })
@@ -160,7 +180,7 @@ fun App(
                     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Box(Modifier.weight(1f)) {
                         Column {
-                            SearchField(query, { query = it }, searchFocus, { searching = it })
+                            SearchField(query, { query = it }, searchFocus, { keys.typing = it }, { searchBounds = it })
                             Notices(shown, state, onSetup = { go(Page.Setup) }, onClose = player::clearProblem)
                             Row(Modifier.weight(1f)) {
                                 Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -265,13 +285,18 @@ private fun SearchField(
     onQuery: (String) -> Unit,
     focus: FocusRequester,
     onFocused: (Boolean) -> Unit,
+    onPlaced: (Rect) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
         Surface(
             shape = CircleShape,
             color = colors.surfaceContainerHigh.copy(alpha = 0.85f),
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+            modifier =
+                Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .onGloballyPositioned { onPlaced(it.boundsInRoot()) },
         ) {
             Row(
                 Modifier.height(44.dp).padding(start = 20.dp, end = 6.dp),

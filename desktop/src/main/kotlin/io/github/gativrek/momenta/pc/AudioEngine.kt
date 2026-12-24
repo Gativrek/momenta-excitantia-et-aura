@@ -124,6 +124,8 @@ class AudioEngine(
 
     fun seek(toMs: Long) =
         postMove(toMs) {
+            // A held arrow key asks faster than files open: only the last place asked for counts.
+            if (asked?.ms != toMs) return@postMove
             val cue = segments.firstOrNull()?.cue ?: return@postMove
             val was = playing
             // Keep the next song unless its beginning has been written already.

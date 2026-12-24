@@ -12,6 +12,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.gativrek.momenta.pc.ui.App
+import io.github.gativrek.momenta.pc.ui.Keys
 import io.github.gativrek.momenta.ui.theme.ThemeSpec
 import io.github.gativrek.momenta.ui.theme.colorSchemeFor
 import io.github.gativrek.momenta.ui.theme.drawLogo
@@ -59,15 +60,17 @@ fun main() {
     val closing = Thread { momenta.close() }
     Runtime.getRuntime().addShutdownHook(closing)
     val covers = Covers(ffmpeg, File(home, "covers"))
+    val keys = Keys(momenta.player)
     application {
         Window(
             onCloseRequest = ::exitApplication,
             title = "Momenta",
+            onPreviewKeyEvent = keys::handle,
             icon = remember { LogoPainter(ThemeSpec.Default) },
             state = rememberWindowState(size = DpSize(1280.dp, 800.dp)),
         ) {
             remember { window.minimumSize = Dimension(820, 600) }
-            App(momenta, covers)
+            App(momenta, covers, keys)
         }
     }
     exitProcess(0)
