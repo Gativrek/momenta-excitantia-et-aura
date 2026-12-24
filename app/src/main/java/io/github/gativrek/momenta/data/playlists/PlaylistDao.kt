@@ -21,6 +21,9 @@ interface PlaylistDao {
     )
     fun observeSummaries(): Flow<List<PlaylistSummaryRow>>
 
+    @Query("SELECT * FROM playlists ORDER BY name COLLATE NOCASE, id")
+    suspend fun allPlaylists(): List<PlaylistEntity>
+
     @Query("SELECT * FROM playlists WHERE id = :id")
     fun observePlaylist(id: Long): Flow<PlaylistEntity?>
 

@@ -37,6 +37,7 @@ import io.github.gativrek.momenta.data.settings.AppearanceStore
 import io.github.gativrek.momenta.data.settings.ThemePinsStore
 import io.github.gativrek.momenta.ui.theme.ThemePreset
 import io.github.gativrek.momenta.ui.theme.ThemeSpec
+import io.github.gativrek.momenta.ui.theme.labelRes
 
 class ThemePinViewModel(
     private val pins: ThemePinsStore,

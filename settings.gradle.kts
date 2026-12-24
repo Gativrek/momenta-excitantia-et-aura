@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 rootProject.name = "momenta-excitantia-et-aura"
 include(":app")
 include(":core")
+include(":desktop")

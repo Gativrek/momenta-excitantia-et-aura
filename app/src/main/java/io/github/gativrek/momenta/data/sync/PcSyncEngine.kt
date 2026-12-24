@@ -6,12 +6,14 @@ import io.github.gativrek.momenta.data.listening.ListeningDao
 import io.github.gativrek.momenta.data.listening.SongEntity
 import io.github.gativrek.momenta.data.moments.MomentsDao
 import io.github.gativrek.momenta.data.playlists.MomentaDatabase
+import io.github.gativrek.momenta.data.playlists.PlaylistDao
 import io.github.gativrek.momenta.data.playlists.TrackMatcher
 import io.github.gativrek.momenta.sync.PcEvent
 import io.github.gativrek.momenta.sync.PcSyncFormat
 import io.github.gativrek.momenta.sync.PhoneData
 import io.github.gativrek.momenta.sync.PhoneMoment
 import io.github.gativrek.momenta.sync.PhonePlay
+import io.github.gativrek.momenta.sync.PhonePlaylist
 import io.github.gativrek.momenta.sync.PhoneSong
 import kotlinx.coroutines.flow.first
 
@@ -23,6 +25,7 @@ class PcSyncEngine(
     private val events: PcEventsDao = database.pcEventsDao()
     private val listening: ListeningDao = database.listeningDao()
     private val moments: MomentsDao = database.momentsDao()
+    private val playlists: PlaylistDao = database.playlistDao()
 
     /** Returns how many events from the PC were new. */
     suspend fun sync(
@@ -150,9 +153,19 @@ class PcSyncEngine(
                             it.createdAt,
                         )
                     },
+            playlists = phonePlaylists(TrackMatcher(tracks)),
             applied = applied,
         )
     }
+
+    private suspend fun phonePlaylists(matcher: TrackMatcher): List<PhonePlaylist> =
+        playlists.allPlaylists().map { playlist ->
+            val found =
+                playlists.entries(playlist.id).mapNotNull {
+                    (matcher.resolve(it) as? TrackMatcher.Match.Found)?.track?.id
+                }
+            PhonePlaylist(playlist.id, playlist.name, found)
+        }
 
     private companion object {
         const val NO_ID = -1L

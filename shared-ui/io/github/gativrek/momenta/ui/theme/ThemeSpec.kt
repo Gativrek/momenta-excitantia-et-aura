@@ -1,36 +1,30 @@
 package io.github.gativrek.momenta.ui.theme
 
-import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import io.github.gativrek.momenta.R
 
 /**
  * The vector backdrop drawn behind every screen. Each one is drawn in code from a few
  * lines and shapes (see Patterns.kt), so it recolors cleanly and costs nothing to ship.
  */
-enum class Pattern(
-    @param:StringRes val labelRes: Int,
-) {
-    Halo(R.string.pattern_halo),
-    Fracture(R.string.pattern_fracture),
-    Radar(R.string.pattern_radar),
-    Bars(R.string.pattern_bars),
-    Speed(R.string.pattern_speed),
-    Slash(R.string.pattern_slash),
-    Embers(R.string.pattern_embers),
-    Rain(R.string.pattern_rain),
-    Tears(R.string.pattern_tears),
-    Domain(R.string.pattern_domain),
-    None(R.string.pattern_none),
+enum class Pattern {
+    Halo,
+    Fracture,
+    Radar,
+    Bars,
+    Speed,
+    Slash,
+    Embers,
+    Rain,
+    Tears,
+    Domain,
+    None,
 }
 
 /** Corner style for cards, sheets, artwork and dialogs: cut (angular) or rounded. */
-enum class Edge(
-    @param:StringRes val labelRes: Int,
-) {
-    Sharp(R.string.edge_sharp),
-    Round(R.string.edge_round),
+enum class Edge {
+    Sharp,
+    Round,
 }
 
 /**
@@ -117,7 +111,6 @@ fun parseHexOrNull(text: String): Color? = runCatching { parseHex(text) }.getOrN
  * doc comment on each one says which, and why it looks the way it does.
  */
 enum class ThemePreset(
-    @param:StringRes val labelRes: Int,
     private val pattern: Pattern,
     private val background: Long,
     private val accent: Long,
@@ -131,11 +124,10 @@ enum class ThemePreset(
      * END OF RAGNAROK, Granblue Fantasy Relink. The default. A dawn rising on a night sky in
      * the gold of going home; the dragon's crimson stays as the second accent, accepted, not erased.
      */
-    Ragnarok(R.string.preset_ragnarok, Pattern.Halo, 0xFF0A0F24, 0xFFF2C14E, 0xFFC9506F, 0xFFF2C14E, Edge.Round),
+    Ragnarok(Pattern.Halo, 0xFF0A0F24, 0xFFF2C14E, 0xFFC9506F, 0xFFF2C14E, Edge.Round),
 
     /** ...And Justice for All: cold stone, patina, the cracked statue. */
     Justice(
-        R.string.preset_justice,
         Pattern.Fracture,
         0xFF141617,
         0xFF8FC1A9,
@@ -146,20 +138,19 @@ enum class ThemePreset(
     ),
 
     /** Rust in Peace: Hangar 18's midnight blue, rust orange and radar green. */
-    Hangar(R.string.preset_hangar, Pattern.Radar, 0xFF0B1330, 0xFFE0662F, 0xFF38E1C6, 0xFF38E1C6, Edge.Sharp),
+    Hangar(Pattern.Radar, 0xFF0B1330, 0xFFE0662F, 0xFF38E1C6, 0xFF38E1C6, Edge.Sharp),
 
     /** Kendrick Lamar: black, white and one red. The pattern is literally bars. */
-    Bars(R.string.preset_bars, Pattern.Bars, 0xFF0F0F0F, 0xFFE3312B, 0xFFF1EEE8, 0xFFF1EEE8, Edge.Sharp, 0.4f, 0.3f),
+    Bars(Pattern.Bars, 0xFF0F0F0F, 0xFFE3312B, 0xFFF1EEE8, 0xFFF1EEE8, Edge.Sharp, 0.4f, 0.3f),
 
     /** Neon White: a bright heaven, hot pink and cyan, speed lines. The one light theme. */
-    Heaven(R.string.preset_heaven, Pattern.Speed, 0xFFF5F3FB, 0xFFD81B7A, 0xFF0097C7, 0xFF0097C7, Edge.Round),
+    Heaven(Pattern.Speed, 0xFFF5F3FB, 0xFFD81B7A, 0xFF0097C7, 0xFF0097C7, Edge.Round),
 
     /** BlazBlue Centralfiction: black and crimson, cut through with azure. */
-    Azure(R.string.preset_azure, Pattern.Slash, 0xFF110A0E, 0xFFD4243B, 0xFF3D7BFF, 0xFF3D7BFF, Edge.Sharp),
+    Azure(Pattern.Slash, 0xFF110A0E, 0xFFD4243B, 0xFF3D7BFF, 0xFF3D7BFF, Edge.Sharp),
 
     /** Calamity: brimstone flame and profaned gold, embers rising. */
     Brimstone(
-        R.string.preset_brimstone,
         Pattern.Embers,
         0xFF140707,
         0xFFFF5B22,
@@ -170,11 +161,10 @@ enum class ThemePreset(
     ),
 
     /** Risk of Rain: storm teal and alien violet, rain that never stops. */
-    Monsoon(R.string.preset_monsoon, Pattern.Rain, 0xFF0C1519, 0xFF4FD6C4, 0xFFB18CFF, 0xFF8FB7C4, Edge.Round),
+    Monsoon(Pattern.Rain, 0xFF0C1519, 0xFF4FD6C4, 0xFFB18CFF, 0xFF8FB7C4, Edge.Round),
 
     /** The Binding of Isaac: a basement, blood red and tears. */
     Basement(
-        R.string.preset_basement,
         Pattern.Tears,
         0xFF1A120E,
         0xFFC0392B,
@@ -185,7 +175,7 @@ enum class ThemePreset(
     ),
 
     /** AIZO / Jujutsu Kaisen: cursed violet and blood, a barrier closing in. */
-    Domain(R.string.preset_domain, Pattern.Domain, 0xFF0B0B14, 0xFF7B6CFF, 0xFFE0303A, 0xFF7B6CFF, Edge.Sharp),
+    Domain(Pattern.Domain, 0xFF0B0B14, 0xFF7B6CFF, 0xFFE0303A, 0xFF7B6CFF, Edge.Sharp),
     ;
 
     val spec: ThemeSpec

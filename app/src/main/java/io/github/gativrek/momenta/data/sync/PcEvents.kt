@@ -69,7 +69,12 @@ interface PcEventsDao {
         return true
     }
 
-    /** Emits on every new listen, Moment edit and song row, for knowing when to write the phone's file again. */
-    @Query("SELECT (SELECT COUNT(*) FROM plays) + (SELECT COUNT(*) FROM moments) + (SELECT COUNT(*) FROM songs)")
+    /** Emits on every new listen, song row, and Moment or playlist edit, for knowing when to write the phone's file again. */
+    @Query(
+        """
+        SELECT (SELECT COUNT(*) FROM plays) + (SELECT COUNT(*) FROM moments) + (SELECT COUNT(*) FROM songs)
+            + (SELECT COUNT(*) FROM playlists) + (SELECT COUNT(*) FROM playlist_entries)
+        """,
+    )
     fun observeHistory(): Flow<Long>
 }

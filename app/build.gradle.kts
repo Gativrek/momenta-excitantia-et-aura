@@ -66,6 +66,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The theme, compiled into the PC app too.
+    sourceSets.getByName("main").kotlin.srcDir("$rootDir/shared-ui")
+
     // The old schemas, for testing migrations on a device.
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 
@@ -100,7 +103,7 @@ composeCompiler {
 }
 
 // Make the documented check command (`./gradlew lint test assembleDebug`) include ktlint.
-tasks.named("lint") { dependsOn("ktlintCheck", ":core:ktlintCheck") }
+tasks.named("lint") { dependsOn("ktlintCheck", ":core:ktlintCheck", ":desktop:ktlintCheck") }
 
 /*
  * Release check: Obtainium (and Android itself) only update the installed app if every

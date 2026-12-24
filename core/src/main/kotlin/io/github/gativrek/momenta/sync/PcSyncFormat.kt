@@ -49,6 +49,14 @@ data class PhoneMoment(
     val createdAt: Long,
 )
 
+/** A playlist, as the IDs of its tracks in order. Songs whose file is gone are left out. */
+@Serializable
+data class PhonePlaylist(
+    val id: Long,
+    val name: String,
+    val tracks: List<Long>,
+)
+
 /** Everything the PC shows, as the phone last had it. */
 @Serializable
 data class PhoneData(
@@ -63,6 +71,7 @@ data class PhoneData(
     val songs: List<PhoneSong>,
     val plays: List<PhonePlay>,
     val moments: List<PhoneMoment>,
+    val playlists: List<PhonePlaylist> = emptyList(),
     /** IDs of the PC's events that [plays] and [moments] already include. */
     val applied: List<String>,
 ) {

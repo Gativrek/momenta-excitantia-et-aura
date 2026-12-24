@@ -31,7 +31,7 @@ OUT = ROOT / "app" / "src" / "main" / "res" / "drawable"
 SVG_NS = "{http://www.w3.org/2000/svg}"
 
 LOGO = ROOT / "design" / "logo" / "logo.svg"
-LOGO_KOTLIN = ROOT / "app" / "src" / "main" / "java" / "io" / "github" / "gativrek" / "momenta" / "ui" / "theme" / "LogoPaths.kt"
+LOGO_KOTLIN = ROOT / "shared-ui" / "io" / "github" / "gativrek" / "momenta" / "ui" / "theme" / "LogoPaths.kt"
 
 
 def read_svg(path: Path):

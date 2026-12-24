@@ -16,3 +16,6 @@ keystore.properties
 # stay local. README is the only markdown published.
 *.md
 !/README.md
+
+# The PC app's installers
+/desktop/dist/

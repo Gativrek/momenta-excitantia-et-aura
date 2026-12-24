@@ -9,8 +9,11 @@ import io.github.gativrek.momenta.data.library.FolderChoices
 import io.github.gativrek.momenta.data.library.Track
 import io.github.gativrek.momenta.data.moments.MomentEntity
 import io.github.gativrek.momenta.data.playlists.MomentaDatabase
+import io.github.gativrek.momenta.data.playlists.PlaylistEntity
+import io.github.gativrek.momenta.data.playlists.TrackMatcher
 import io.github.gativrek.momenta.sync.PcEvent
 import io.github.gativrek.momenta.sync.PcSyncFormat
+import io.github.gativrek.momenta.sync.PhonePlaylist
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -61,6 +64,19 @@ class PcSyncTest {
 
     @After
     fun tearDown() = db.close()
+
+    @Test
+    fun playlistsGoToThePcInOrderWithoutSongsThatAreGone() =
+        runBlocking {
+            val dao = db.playlistDao()
+            val list = dao.insertPlaylist(PlaylistEntity(name = "Mix", createdAt = 1, updatedAt = 1))
+            val songs = listOf(track(2, "b"), track(9, "gone"), track(1, "a"), track(2, "b"))
+            dao.insertEntries(
+                songs.mapIndexed { i, it -> TrackMatcher.entryFor(it).copy(playlistId = list, position = i) },
+            )
+            engine.sync(folder, listOf(track(1, "a"), track(2, "b")), FolderChoices(), null)
+            assertEquals(listOf(PhonePlaylist(list, "Mix", listOf(2, 1, 2))), folder.phone().playlists)
+        }
 
     private fun track(
         id: Long,

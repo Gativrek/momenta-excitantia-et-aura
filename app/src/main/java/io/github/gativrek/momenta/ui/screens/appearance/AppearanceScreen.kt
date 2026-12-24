@@ -58,6 +58,7 @@ import io.github.gativrek.momenta.ui.theme.MomentaTheme
 import io.github.gativrek.momenta.ui.theme.Pattern
 import io.github.gativrek.momenta.ui.theme.ThemePreset
 import io.github.gativrek.momenta.ui.theme.ThemeSpec
+import io.github.gativrek.momenta.ui.theme.labelRes
 import io.github.gativrek.momenta.ui.theme.themeBackdrop
 
 /** Which of the four theme colors is being edited. */
