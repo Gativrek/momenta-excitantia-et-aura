@@ -91,6 +91,10 @@ class PcSyncEngine(
                 album = null,
             )
         matcher.find(fingerprint)?.let { return listening.songFor(it) }
+        // Heard before the PC had this phone's library: it knew neither the length nor the real folder.
+        if (event.durationMs == 0L) {
+            matcher.findByNameAndSize(event.file, event.size)?.let { return listening.songFor(it) }
+        }
         val known =
             listening.songByPath(event.path, event.file)
                 ?: listening.songByFingerprint(

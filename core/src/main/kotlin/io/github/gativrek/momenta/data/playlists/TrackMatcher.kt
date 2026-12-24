@@ -41,6 +41,12 @@ class TrackMatcher(
         byId[song.mediaStoreId]?.takeIf { it.displayName == song.displayName }
             ?: moved(song.relativePath, song.displayName, song.durationMs, song.sizeBytes)
 
+    /** The one file with this name and exact size, for when nothing else is known. Null if there are two. */
+    fun findByNameAndSize(
+        displayName: String,
+        sizeBytes: Long,
+    ): Track? = byName[displayName]?.singleOrNull { it.sizeBytes == sizeBytes }
+
     /** Rules 2 and 3: same folder and name, or same name, duration and size. */
     private fun moved(
         relativePath: String,

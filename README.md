@@ -4,7 +4,7 @@
 
 No streaming, no accounts, no network permission. It finds the music on your device and plays it reliably: in the background, with the screen off, over Bluetooth, and it gets out of the way when something else needs the speaker.
 
-> **Status:** v1.1.3. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists; v1.1.2 a smarter queue for songs played from search; v1.1.3 hardens tag editing's crash recovery. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
+> **Status:** v1.2.0. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists; v1.1.2 a smarter queue for songs played from search; v1.1.3 hardens tag editing's crash recovery; v1.2 lets listening on a PC count toward your Aura. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
 
 ## Features
 
@@ -37,8 +37,14 @@ No streaming, no accounts, no network permission. It finds the music on your dev
 - **Moment clips:** give a Moment a video from your phone and it plays silently while the Moment hits, in the cover (which takes the clip's shape, wide or tall) or behind the whole app
 - **Album and song themes:** pin a theme to an album, or to a single song, and the whole app wears it while that plays. A song's own theme wins over its album's
 - **Liner notes:** a private note on a song or album, shown softly on Now Playing
-- **Listening history,** kept on the phone and nowhere else
+- **Listening history,** kept on the phone and nowhere else, unless you turn on listening on your PC
 - **Your Aura:** a rank you earn each month by minutes listened, each with its own emblem, from Static up to The Aura Farmer at 40 hours, back to Static on the 1st (stay there over a week and you're Larper Larry). Below it, what your listening says about you, worked out on the phone: past months' ranks and eras, time in hype inside your Moments, your most played songs and artists, and what played on this day in earlier years. Share it as a full-HD card drawn in your own theme, through the share sheet, with no internet involved
+
+- **Listening on your PC** (off until you pick a folder, at the bottom of Your Aura): Momenta writes your library, theme, playlists, Moments and listening history to a folder of your choice, and counts what the PC player writes back. The app still has no internet access: a sync tool you choose, such as Syncthing, carries the folder
+
+### On the PC
+
+`desktop/` is a Windows player for the same music, in your phone's theme. It is early and there is no download yet; run it with `./gradlew :desktop:run`. It needs a copy of the phone's music folder and the folder above.
 
 ## Tech stack
 
@@ -89,7 +95,7 @@ Releases are tracked by [Obtainium](https://github.com/ImranR98/Obtainium), whic
 | `WAKE_LOCK` | Keep playing with the screen off |
 | `WRITE_EXTERNAL_STORAGE` (Android 10 and below only) | Save tag edits into your files. On Android 11+ the system asks per edit instead |
 
-There is no `INTERNET` permission. The app never leaves your phone.
+There is no `INTERNET` permission. Nothing leaves your phone unless you pick a folder for listening on your PC and share that folder yourself.
 
 ## License
 

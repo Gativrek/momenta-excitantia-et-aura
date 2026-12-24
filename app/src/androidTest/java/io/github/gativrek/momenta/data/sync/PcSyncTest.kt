@@ -145,6 +145,15 @@ class PcSyncTest {
         }
 
     @Test
+    fun aListenFromBeforeThePcKnewTheLibraryFindsItsSong() =
+        runBlocking {
+            val early = play("1", "a").copy(durationMs = 0)
+            fromPc(early, early.copy(id = "2", size = 5))
+            assertEquals(1, sync(track(1, "a", "Music/Games/")))
+            assertEquals(60_000L, listenedMs())
+        }
+
+    @Test
     fun aDeletedSongWithAHistoryStillCounts() =
         runBlocking {
             db.listeningDao().songFor(track(1, "a"))
