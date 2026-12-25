@@ -1,0 +1,131 @@
+{
+ "format": "momenta-phone",
+ "version": 1,
+ "writtenAt": 1767225600000,
+ "tracks": [
+  {
+   "id": 1,
+   "title": "Song 1",
+   "artist": "Artist",
+   "album": "Album",
+   "albumId": 1,
+   "artistId": 1,
+   "durationMs": 200000,
+   "trackNumber": 1,
+   "discNumber": 1,
+   "year": 2025,
+   "folderPath": "Music/Album/",
+   "displayName": "Song 1.mp3",
+   "sizeBytes": 0,
+   "mimeType": "audio/mpeg",
+   "dateAddedSeconds": 1767225600
+  },
+  {
+   "id": 2,
+   "title": "Song 2",
+   "artist": "Artist",
+   "album": "Album",
+   "albumId": 1,
+   "artistId": 1,
+   "durationMs": 200000,
+   "trackNumber": 2,
+   "discNumber": 1,
+   "year": 2025,
+   "folderPath": "Music/Album/",
+   "displayName": "Song 2.mp3",
+   "sizeBytes": 0,
+   "mimeType": "audio/mpeg",
+   "dateAddedSeconds": 1767225600
+  },
+  {
+   "id": 3,
+   "title": "Song 3",
+   "artist": "Artist",
+   "album": "Album",
+   "albumId": 1,
+   "artistId": 1,
+   "durationMs": 200000,
+   "trackNumber": 3,
+   "discNumber": 1,
+   "year": 2025,
+   "folderPath": "Music/Album/",
+   "displayName": "Song 3.mp3",
+   "sizeBytes": 0,
+   "mimeType": "audio/mpeg",
+   "dateAddedSeconds": 1767225600
+  }
+ ],
+ "songs": [
+  {
+   "id": 1,
+   "path": "Music/Album/",
+   "file": "Song 1.mp3",
+   "size": 0,
+   "durationMs": 200000,
+   "title": "Song 1",
+   "artist": "Artist"
+  },
+  {
+   "id": 2,
+   "path": "Music/Album/",
+   "file": "Song 2.mp3",
+   "size": 0,
+   "durationMs": 200000,
+   "title": "Song 2",
+   "artist": "Artist"
+  },
+  {
+   "id": 3,
+   "path": "Music/Album/",
+   "file": "Song 3.mp3",
+   "size": 0,
+   "durationMs": 200000,
+   "title": "Song 3",
+   "artist": "Artist"
+  }
+ ],
+ "plays": [
+  {
+   "song": 1,
+   "startedAt": 1767222000000,
+   "listenedMs": 190000,
+   "completed": true
+  },
+  {
+   "song": 2,
+   "startedAt": 1767218400000,
+   "listenedMs": 190000,
+   "completed": true
+  },
+  {
+   "song": 3,
+   "startedAt": 1767214800000,
+   "listenedMs": 190000,
+   "completed": true
+  }
+ ],
+ "moments": [
+  {
+   "id": 1,
+   "song": 1,
+   "startMs": 60000,
+   "endMs": 75000,
+   "name": "the drop",
+   "leadInMs": 8000,
+   "boostPercent": 30,
+   "heardCount": 4,
+   "createdAt": 1767225600000
+  }
+ ],
+ "playlists": [
+  {
+   "id": 1,
+   "name": "Playlist",
+   "tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "applied": []
+}

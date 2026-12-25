@@ -61,12 +61,18 @@ class PlayerTest {
     private val events: MutableList<PcEvent> = Collections.synchronizedList(mutableListOf())
     private val plays get() = events.toList().filterIsInstance<PcEvent.Play>()
     private var moments = listOf<MomentEntity>()
+    private val opened: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private var lengthMs = LENGTH_MS
+
+    /** What the library says, right or wrong. */
+    private var saidMs = LENGTH_MS
 
     /** Every song is [LENGTH_MS] long, except "bad", which can't be read. */
     private val player =
         Player(
             decoder = { file, fromMs ->
-                val left = if (file.name == "bad") 0 else (LENGTH_MS - fromMs).coerceAtLeast(0)
+                opened += file.name
+                val left = if (file.name == "bad") 0 else (lengthMs - fromMs).coerceAtLeast(0)
                 ByteArrayInputStream(ByteArray((left * RATE / 1000).toInt() * FRAME_BYTES))
             },
             output = FastOutput(),
@@ -79,7 +85,7 @@ class PlayerTest {
 
     private fun tracks(vararg names: String) =
         names.mapIndexed { i, name ->
-            Track(i + 1L, name, null, null, 1, 1, LENGTH_MS, null, null, null, "Music/", "$name.mp3", 9, null, 0)
+            Track(i + 1L, name, null, null, 1, 1, saidMs, null, null, null, "Music/", "$name.mp3", 9, null, 0)
         }
 
     private fun until(condition: () -> Boolean) {
@@ -207,6 +213,30 @@ class PlayerTest {
         player.play(tracks("a"))
         until { events.any { it is PcEvent.MomentHeard } }
         assertEquals(1_700, events.filterIsInstance<PcEvent.MomentHeard>().first().endMs)
+    }
+
+    @Test
+    fun theNextSongIsOnlyOpenedNearTheEnd() {
+        lengthMs = 20_000
+        saidMs = 20_000
+        player.play(tracks("a", "b"))
+        until { player.positionMs > 2_000 }
+        assertEquals(listOf("a"), opened.toList())
+        // Seeking keeps what follows.
+        player.seek(8_000)
+        until { plays.size == 2 }
+        // After the last song the first is loaded again, paused.
+        assertEquals(listOf("a", "a", "b"), opened.toList().take(3))
+        assertEquals(listOf("a.mp3", "b.mp3"), plays.map { it.file })
+        assertTrue(plays.all { it.completed })
+    }
+
+    @Test
+    fun aSongShorterThanItSaysStillLeadsIntoTheNext() {
+        saidMs = 60_000
+        player.play(tracks("a", "b"))
+        until { plays.size == 2 }
+        assertEquals(listOf("a.mp3", "b.mp3"), plays.map { it.file })
     }
 
     @Test

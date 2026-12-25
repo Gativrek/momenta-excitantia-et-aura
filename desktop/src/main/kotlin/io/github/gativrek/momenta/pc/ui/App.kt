@@ -71,7 +71,6 @@ import io.github.gativrek.momenta.pc.Shown
 import io.github.gativrek.momenta.ui.format.formatDuration
 import io.github.gativrek.momenta.ui.theme.MomentaLogo
 import io.github.gativrek.momenta.ui.theme.MomentaTheme
-import io.github.gativrek.momenta.ui.theme.ThemeBackdrop
 import io.github.gativrek.momenta.ui.theme.animatedTheme
 import io.github.gativrek.momenta.ui.theme.moment
 import java.io.File
@@ -93,10 +92,19 @@ enum class Page(
 }
 
 /** An album, artist, playlist or folder that was opened. Found again by [id] when the library changes. */
-private data class Opened(
+internal data class Opened(
     val page: Page,
     val id: Any,
 )
+
+/** Where in the app one is. Kept outside the window, which goes away while Momenta is in the tray. */
+class Place(
+    page: Page = Page.Songs,
+) {
+    var page by mutableStateOf(page)
+    internal var opened by mutableStateOf<Opened?>(null)
+    var queueShown by mutableStateOf(false)
+}
 
 private class Songs(
     val title: String,
@@ -105,7 +113,7 @@ private class Songs(
 )
 
 /**
- * The window: navigation down the left with Aura and Moments below it and the cover as a CD
+ * The window: navigation down the left with Aura and Moments below it and the cover
  * in the corner; search on top, the songs below it, and the player along the bottom of those.
  */
 @Composable
@@ -113,17 +121,17 @@ fun App(
     momenta: MomentaPc,
     covers: Covers?,
     keys: Keys,
-    start: Page = Page.Songs,
+    place: Place = remember { Place() },
     startQuery: String = "",
 ) {
     val shown by momenta.shown.collectAsState()
     val state by momenta.player.state.collectAsState()
     val player = momenta.player
     val theme = animatedTheme(shown.theme, shown.theme)
-    var page by remember { mutableStateOf(start) }
-    var opened by remember { mutableStateOf<Opened?>(null) }
+    var page by place::page
+    var opened by place::opened
     var query by remember { mutableStateOf(startQuery) }
-    var queueShown by remember { mutableStateOf(false) }
+    var queueShown by place::queueShown
     var searchBounds by remember { mutableStateOf(Rect.Zero) }
     val searchFocus = remember { FocusRequester() }
     val focus = LocalFocusManager.current
@@ -159,7 +167,8 @@ fun App(
 
     CompositionLocalProvider(LocalCovers provides covers) {
         MomentaTheme(theme) {
-            val glow by animateFloatAsState(if (state.inMoment) 1f else 0f, tween(GLOW_MS))
+            val glowing = animateFloatAsState(if (state.inMoment) 1f else 0f, tween(GLOW_MS))
+            val glow = remember { { glowing.value } }
             Box(
                 // A click anywhere else is done with searching: the space bar pauses again.
                 Modifier.fillMaxSize().pointerInput(Unit) {
@@ -174,7 +183,7 @@ fun App(
                     }
                 },
             ) {
-                ThemeBackdrop(theme, Modifier.fillMaxSize(), glow = { glow })
+                Backdrop(theme, Modifier.fillMaxSize(), glow)
                 Row(Modifier.fillMaxSize()) {
                     Sidebar(page, shown, state, onGo = { go(it) })
                     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -249,8 +258,8 @@ private fun Sidebar(
             Spacer(Modifier.weight(1f))
             listOf(Page.Aura, Page.Moments).forEach { NavItem(it, it == page, onGo) }
             HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
-                Disc(state.current?.let(shown.library::file), state.playing, 184.dp)
+            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                NowCover(state.current?.let(shown.library::file), 204.dp)
             }
         }
     }

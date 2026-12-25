@@ -56,7 +56,9 @@ fun PlayerBar(
     var position by remember { mutableLongStateOf(player.positionMs) }
     LaunchedEffect(state.playing, state.position, state.queue) {
         while (true) {
-            position = player.positionMs
+            // Every change draws the window again, so only every half second, or at once after a jump.
+            val now = player.positionMs
+            if (now / STEP_MS != position / STEP_MS || !state.playing) position = now
             // Paused, it can still be moved.
             delay(if (state.playing) 100 else 250)
         }
@@ -138,6 +140,8 @@ fun PlayerBar(
         }
     }
 }
+
+private const val STEP_MS = 500
 
 /** An icon button; [on] tints it as a switch, null for a plain one. */
 @Composable

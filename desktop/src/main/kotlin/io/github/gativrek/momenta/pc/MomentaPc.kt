@@ -63,6 +63,8 @@ class MomentaPc(
 
     @Volatile private var phone: PhoneData? = null
 
+    @Volatile private var lookEvery = LOOK_EVERY_MS
+
     @Volatile private var lastPlayed: Map<Pair<String, String>, Long> = emptyMap()
 
     val player =
@@ -96,6 +98,12 @@ class MomentaPc(
         player.setShuffle(settings.getProperty(SHUFFLE) == "true")
         player.setRepeat(Repeat.entries.firstOrNull { it.name == settings.getProperty(REPEAT) } ?: Repeat.Off)
         scope.launch { watch() }
+    }
+
+    /** Without a window, nobody is waiting to see what the phone sent. */
+    fun windowOpen(open: Boolean) {
+        lookEvery = if (open) LOOK_EVERY_MS else LOOK_EVERY_HIDDEN_MS
+        if (open) changed.trySend(Unit)
     }
 
     fun useMusicFolder(folder: File) = use(MUSIC, folder) { it.copy(musicFolder = folder) }
@@ -157,7 +165,7 @@ class MomentaPc(
             } catch (e: IOException) {
                 System.err.println("Couldn't read the folders: $e")
             }
-            withTimeoutOrNull(LOOK_EVERY_MS) { changed.receive() }
+            withTimeoutOrNull(lookEvery) { changed.receive() }
         }
     }
 
@@ -254,6 +262,7 @@ class MomentaPc(
 
     private companion object {
         const val LOOK_EVERY_MS = 10_000L
+        const val LOOK_EVERY_HIDDEN_MS = 60_000L
         const val MUSIC = "music"
         const val SYNC = "sync"
         const val VOLUME = "volume"

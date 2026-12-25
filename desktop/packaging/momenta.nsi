@@ -1,5 +1,5 @@
-; The Windows installer, for one user and without administrator rights. Built after :desktop:createDistributable:
-;   makensis /DVERSION=0.1.0 desktop\packaging\momenta.nsi
+; The Windows installer, for one user and without administrator rights. Built after :desktop:startupCache:
+;   makensis /DVERSION=0.1.2 desktop\packaging\momenta.nsi
 Unicode true
 !include MUI2.nsh
 
@@ -29,7 +29,7 @@ SetCompressor /SOLID lzma
     ClearErrors
     FileOpen $0 "$INSTDIR\Momenta.exe" a
     IfErrors 0 free
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Momenta is open. Close it, then try again." /SD IDCANCEL IDRETRY again
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Momenta is running. Right-click its icon next to the clock and choose Exit, then try again." /SD IDCANCEL IDRETRY again
     SetErrorLevel 1
     Quit
   free:

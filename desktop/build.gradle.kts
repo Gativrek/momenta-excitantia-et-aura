@@ -1,5 +1,6 @@
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.concurrent.TimeUnit
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -39,12 +40,23 @@ val unpackFfmpeg by tasks.registering(Sync::class) {
 compose.desktop {
     application {
         mainClass = "io.github.gativrek.momenta.pc.MainKt"
-        jvmArgs("-Xmx512m")
+        jvmArgs(
+            // Drawn by the processor: the graphics card's driver alone took over 150 MB and, on some, a whole thread.
+            "-Dskiko.renderApi=SOFTWARE_FAST",
+            "-Dsun.java2d.d3d=false",
+            // A small app: little memory, given back when it's not needed, and few threads.
+            "-Xms16m",
+            "-Xmx256m",
+            "-XX:+UseSerialGC",
+            "-XX:MinHeapFreeRatio=10",
+            "-XX:MaxHeapFreeRatio=20",
+            "-XX:TieredStopAtLevel=1",
+        )
         // Packaging needs a full JDK (jpackage); Android Studio's has none: -PpackagingJdk=<folder>.
         providers.gradleProperty("packagingJdk").orNull?.let { javaHome = it }
         nativeDistributions {
             packageName = "Momenta"
-            packageVersion = "0.1.1"
+            packageVersion = "0.1.2"
             description = "Momenta"
             vendor = "Gativrek"
             modules("java.instrument", "jdk.unsupported")
@@ -59,6 +71,49 @@ compose.desktop {
 // even so, though it only reads it for .msi and .exe: any folder will do.
 tasks.withType<AbstractJPackageTask>().configureEach {
     wixToolsetDir.set(layout.projectDirectory.dir("packaging"))
+}
+
+/**
+ * Java's own cache of loaded classes, added to the packaged app: it opens in half the time.
+ * The app is started twice, off to the side in a folder of its own: once for Java's classes,
+ * once for the app's. Run this instead of createDistributable before making the installer.
+ */
+val startupCache by tasks.registering {
+    dependsOn("createDistributable")
+    val app = layout.buildDirectory.dir("compose/binaries/main/app/Momenta")
+    val example = layout.projectDirectory.dir("packaging/first-start")
+    val home = layout.buildDirectory.dir("first-start")
+    doLast {
+        val folder = app.get().asFile
+        val cache = File(folder, "app/momenta.jsa")
+        val config = File(folder, "app/Momenta.cfg")
+        val scratch = home.get().asFile
+        scratch.deleteRecursively()
+        example.asFile.copyRecursively(scratch)
+        File(scratch, "Momenta").mkdirs()
+        File(scratch, "Momenta/settings.properties")
+            .writeText("music=${scratch.invariantSeparatorsPath}/music\nsync=${scratch.invariantSeparatorsPath}/sync\n")
+
+        fun start(options: String) {
+            val process =
+                ProcessBuilder(File(folder, "Momenta.exe").path)
+                    .redirectErrorStream(true)
+                    .redirectOutput(File(scratch, "output.txt"))
+                    .apply {
+                        environment()["LOCALAPPDATA"] = scratch.path
+                        environment()["JAVA_TOOL_OPTIONS"] = options
+                    }.start()
+            if (!process.waitFor(90, TimeUnit.SECONDS)) {
+                process.descendants().forEach { it.destroyForcibly() }
+                process.destroyForcibly()
+                throw GradleException("Momenta didn't close by itself: see ${scratch.path}/output.txt")
+            }
+        }
+        start("-Xshare:dump")
+        start("-XX:ArchiveClassesAtExit=${cache.path} -Dmomenta.closeAfterMs=6000")
+        if (!cache.isFile) throw GradleException("No startup cache was made: see ${scratch.path}/output.txt")
+        config.appendText("java-options=-XX:SharedArchiveFile=\$APPDIR\\momenta.jsa\n")
+    }
 }
 
 tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(unpackFfmpeg) }

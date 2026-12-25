@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.util.UUID
-import kotlin.concurrent.fixedRateTimer
+import java.util.concurrent.locks.LockSupport
+import kotlin.concurrent.thread
 
 enum class Repeat { Off, All, One }
 
@@ -109,7 +110,17 @@ class Player(
             )
         }
     private val moments = MomentTracker()
-    private val ticks = fixedRateTimer("moments", daemon = true, period = TICK_MS) { tick() }
+
+    @Volatile private var closed = false
+
+    /** Follows the song through its Moments; asleep while nothing plays. */
+    private val ticks =
+        thread(name = "moments", isDaemon = true) {
+            while (!closed) {
+                tick()
+                if (state.value.playing) Thread.sleep(TICK_MS) else LockSupport.park()
+            }
+        }
 
     val positionMs: Long get() = engine.positionMs
 
@@ -225,7 +236,8 @@ class Player(
             plays.flush()
             update { it.copy(playing = false) }
         }
-        ticks.cancel()
+        closed = true
+        LockSupport.unpark(ticks)
         engine.close()
     }
 
@@ -252,7 +264,9 @@ class Player(
     }
 
     private fun update(change: (PlayerState) -> PlayerState) {
-        _state.value = change(_state.value).copy(queue = order.map(items::get))
+        val before = _state.value
+        _state.value = change(before).copy(queue = order.map(items::get))
+        if (_state.value.playing && !before.playing) LockSupport.unpark(ticks)
     }
 
     private fun goTo(position: Int) {
@@ -294,7 +308,7 @@ class Player(
             momentsOf(item.track)
                 .filter { it.boostPercent > 0 }
                 .map { Boost(it.startMs, it.endMs, Moments.boostGain(it.boostPercent)) }
-        return Cue(lastCue, file, fromMs, boosts)
+        return Cue(lastCue, file, fromMs, boosts, item.track.durationMs)
     }
 
     private fun cueNext() {

@@ -21,6 +21,8 @@ data class Cue(
     val file: File,
     val fromMs: Long = 0,
     val boosts: List<Boost> = emptyList(),
+    /** How long the song is, 0 if that isn't known. */
+    val lengthMs: Long = 0,
 )
 
 /**
@@ -66,6 +68,9 @@ class AudioEngine(
     private val messages = LinkedBlockingQueue<() -> Unit>()
     private val segments = ArrayDeque<Segment>()
     private var writing: Source? = null
+
+    /** What follows, and its samples once the song before is nearly over: each open file is a program running. */
+    private var nextCue: Cue? = null
     private var next: Source? = null
     private var written = 0L
     private var lastPlayed = 0L
@@ -113,9 +118,10 @@ class AudioEngine(
     fun setNext(cue: Cue?) =
         post {
             next?.samples?.close()
-            next = cue?.let(::open)
+            next = null
+            nextCue = cue
             // The song before has been written out already but is still being heard: carry straight on.
-            if (writing == null && segments.isNotEmpty()) takeNext()
+            if (writing == null && segments.isNotEmpty()) takeNext() else openNextInTime()
         }
 
     fun play() = post { setPlaying(segments.isNotEmpty()) }
@@ -130,12 +136,15 @@ class AudioEngine(
             val was = playing
             // Keep the next song unless its beginning has been written already.
             val keep = next
+            val keepCue = nextCue
             next = null
+            nextCue = null
             val lost = segments.drop(1).lastOrNull()?.cue
             clear()
             playedMs = toMs
             open(cue.copy(fromMs = toMs))?.let(::begin)
-            next = keep ?: lost?.let { open(it.copy(fromMs = 0)) }
+            next = keep
+            nextCue = keepCue ?: lost?.copy(fromMs = 0)
             setPlaying(was && writing != null)
         }
 
@@ -218,8 +227,21 @@ class AudioEngine(
     }
 
     private fun takeNext() {
-        next?.let(::begin)
+        val source = next ?: nextCue?.let(::open)
         next = null
+        nextCue = null
+        source?.let(::begin)
+    }
+
+    /** Opens the next song a little before it's needed, or right away if there's no telling when that is. */
+    private fun openNextInTime() {
+        val cue = nextCue ?: return
+        val now = writing ?: return
+        if (next != null) return
+        val at = now.cue.fromMs + now.read * 1000 / RATE
+        if (now.cue.lengthMs > 0 && at < now.cue.lengthMs - OPEN_AHEAD_MS) return
+        next = open(cue)
+        if (next == null) nextCue = null
     }
 
     private fun clear() {
@@ -230,6 +252,7 @@ class AudioEngine(
         writing = null
         next?.samples?.close()
         next = null
+        nextCue = null
         segments.clear()
         // What was thrown away was not heard: go on from the device's clock as it is now.
         written = output.framesPlayed
@@ -257,6 +280,7 @@ class AudioEngine(
             output.write(chunk, length)
             source.read += length / FRAME_BYTES
             written += length / FRAME_BYTES
+            openNextInTime()
         }
         track()
     }
@@ -345,6 +369,7 @@ class AudioEngine(
 
     private companion object {
         const val CHUNK_FRAMES = RATE / 50
+        const val OPEN_AHEAD_MS = 15_000L
         const val STILL_NS = 300_000_000L
         const val KNEE = 0.89f
 
