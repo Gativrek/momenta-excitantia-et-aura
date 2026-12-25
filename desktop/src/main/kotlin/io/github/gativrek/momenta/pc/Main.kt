@@ -111,8 +111,10 @@ fun main() {
         }
         if (open) {
             Window(
-                // Music goes on in the tray; its menu is the way out. No tray, no way back: then it does close.
-                onCloseRequest = { if (tray != null) open = false else exitApplication() },
+                // Music goes on in the tray; its menu is the way out. With nothing playing, or no tray, this is the end.
+                onCloseRequest = {
+                    if (tray != null && momenta.player.state.value.playing) open = false else exitApplication()
+                },
                 title = "Momenta",
                 onPreviewKeyEvent = keys::handle,
                 icon = remember { LogoPainter(ThemeSpec.Default) },

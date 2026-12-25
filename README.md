@@ -44,7 +44,7 @@ No streaming, no accounts, no network permission. It finds the music on your dev
 
 ### On the PC
 
-`desktop/` is a Windows player for the same music, in your phone's theme. It is early and there is no download yet; run it with `./gradlew :desktop:run`. It needs a copy of the phone's music folder and the folder above. Closing the window leaves it playing in the tray; right-click its icon there and choose Exit to quit.
+`desktop/` is a Windows player for the same music, in your phone's theme. It is early and there is no download yet; run it with `./gradlew :desktop:run`. It needs a copy of the phone's music folder and the folder above. Closing the window while music plays leaves it playing in the tray; right-click its icon there and choose Exit to quit. With nothing playing, closing the window quits.
 
 ## Tech stack
 

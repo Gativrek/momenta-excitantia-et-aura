@@ -1,5 +1,5 @@
 ; The Windows installer, for one user and without administrator rights. Built after :desktop:startupCache:
-;   makensis /DVERSION=0.1.2 desktop\packaging\momenta.nsi
+;   makensis /DVERSION=0.1.3 desktop\packaging\momenta.nsi
 Unicode true
 !include MUI2.nsh
 
