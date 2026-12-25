@@ -99,4 +99,4 @@ There is no `INTERNET` permission. Nothing leaves your phone unless you pick a f
 
 ## License
 
-TBD.
+[MIT](LICENSE) © Gabriel Vieira
