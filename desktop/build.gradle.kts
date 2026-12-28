@@ -56,7 +56,7 @@ compose.desktop {
         providers.gradleProperty("packagingJdk").orNull?.let { javaHome = it }
         nativeDistributions {
             packageName = "Momenta"
-            packageVersion = "0.1.4"
+            packageVersion = "0.1.5"
             description = "Momenta"
             vendor = "Gativrek"
             modules("java.instrument", "jdk.unsupported")

@@ -4,7 +4,7 @@
 
 No streaming, no accounts, no network permission. It finds the music on your device and plays it reliably: in the background, with the screen off, over Bluetooth, and it gets out of the way when something else needs the speaker.
 
-> **Status:** v1.2.0. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists; v1.1.2 a smarter queue for songs played from search; v1.1.3 hardens tag editing's crash recovery; v1.2 lets listening on a PC count toward your Aura. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
+> **Status:** v1.2.1. Every v1 feature is in and the real-device checklist passed on a Galaxy A54; v1.1 adds Aura ranks, Encore, queue history and a weighted shuffle; v1.1.1 adds pictures for artists and playlists; v1.1.2 a smarter queue for songs played from search; v1.1.3 hardens tag editing's crash recovery; v1.2 lets listening on a PC count toward your Aura, and v1.2.1 lets several PCs share one folder. Download the APK from [Releases](https://github.com/Gativrek/momenta-excitantia-et-aura/releases).
 
 ## Features
 
@@ -79,10 +79,10 @@ Release builds are signed from a local `keystore.properties` in the project root
 
 ### Releasing
 
-Releases are tracked by [Obtainium](https://github.com/ImranR98/Obtainium), which installs each new GitHub release over the old one. That only works if every release raises both `versionName` and `versionCode` in `app/build.gradle.kts`, is tagged `v` plus the versionName (e.g. `v1.2.0`), has one signed APK attached, and is signed with the same key (certificate SHA-256 `e0daa244…98ad2c`). `./gradlew assembleRelease` runs `checkRelease` first and stops with the reason if any of that would break: a version not higher than the last tag, a rebuild of a released tag with uncommitted changes, or a missing or different key. Debug builds, tests and lint don't run it. Run it on its own with `./gradlew checkRelease`.
+Releases are tracked by [Obtainium](https://github.com/ImranR98/Obtainium), which installs each new GitHub release over the old one. That only works if every release raises both `versionName` and `versionCode` in `app/build.gradle.kts`, is tagged `v` plus the versionName (e.g. `v1.2.1`), has one signed APK attached, and is signed with the same key (certificate SHA-256 `e0daa244…98ad2c`). `./gradlew assembleRelease` runs `checkRelease` first and stops with the reason if any of that would break: a version not higher than the last tag, a rebuild of a released tag with uncommitted changes, or a missing or different key. Debug builds, tests and lint don't run it. Run it on its own with `./gradlew checkRelease`.
 
 1. Raise `versionName` and `versionCode`, then `./gradlew assembleRelease`
-2. Commit, then `git tag -a v1.2.0 -m "Momenta v1.2.0"` and push the commit and the tag
+2. Commit, then `git tag -a v1.2.1 -m "Momenta v1.2.1"` and push the commit and the tag
 3. `gh release create v1.2.0 momenta-v1.2.0.apk`, with the APK from `app/build/outputs/apk/release/` renamed
 
 ## Permissions
