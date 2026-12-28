@@ -83,7 +83,7 @@ Releases are tracked by [Obtainium](https://github.com/ImranR98/Obtainium), whic
 
 1. Raise `versionName` and `versionCode`, then `./gradlew assembleRelease`
 2. Commit, then `git tag -a v1.2.1 -m "Momenta v1.2.1"` and push the commit and the tag
-3. `gh release create v1.2.0 momenta-v1.2.0.apk`, with the APK from `app/build/outputs/apk/release/` renamed
+3. `gh release create v1.2.1 momenta-v1.2.1.apk`, with the APK from `app/build/outputs/apk/release/` renamed
 
 ## Permissions
 
