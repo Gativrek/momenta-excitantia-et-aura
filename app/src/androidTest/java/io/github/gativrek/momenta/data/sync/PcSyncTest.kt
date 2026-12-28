@@ -135,6 +135,24 @@ class PcSyncTest {
         }
 
     @Test
+    fun listensFromTwoPcsAndASyncToolsCopyAllCountOnce() =
+        runBlocking {
+            fun put(
+                name: String,
+                vararg events: PcEvent,
+            ) {
+                folder.files[name] = events.joinToString("") { PcSyncFormat.encode(it) + "\n" }
+            }
+            put("momenta-pc-2026-12-one.jsonl", play("1", "a"))
+            put("momenta-pc-2026-12-two.jsonl", play("2", "a"))
+            put(PC_FILE, play("3", "a"), play("4", "a"))
+            put("momenta-pc-2026-12.sync-conflict-20261224-010101-ABC.jsonl", play("3", "a"), play("5", "a"))
+            assertEquals(5, sync(track(1, "a")))
+            assertEquals(0, sync(track(1, "a")))
+            assertEquals(300_000L, listenedMs())
+        }
+
+    @Test
     fun aSongThatIsMissingCountsOnceItAppears() =
         runBlocking {
             fromPc(play("1", "a"))

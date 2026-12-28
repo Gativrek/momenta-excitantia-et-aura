@@ -66,13 +66,14 @@ class PlayerTest {
 
     /** What the library says, right or wrong. */
     private var saidMs = LENGTH_MS
+    private var badIsBack = false
 
     /** Every song is [LENGTH_MS] long, except "bad", which can't be read. */
     private val player =
         Player(
             decoder = { file, fromMs ->
                 opened += file.name
-                val left = if (file.name == "bad") 0 else (lengthMs - fromMs).coerceAtLeast(0)
+                val left = if (file.name == "bad" && !badIsBack) 0 else (lengthMs - fromMs).coerceAtLeast(0)
                 ByteArrayInputStream(ByteArray((left * RATE / 1000).toInt() * FRAME_BYTES))
             },
             output = FastOutput(),
@@ -158,6 +159,25 @@ class PlayerTest {
         until { !player.state.value.playing }
         until { player.state.value.problem is Problem.CantPlay }
         assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun playTriesASongThatFailedAgain() {
+        listOf("bad", "gone").forEach { name ->
+            player.play(tracks(name))
+            until { !player.state.value.playing && player.state.value.problem != null }
+            player.clearProblem()
+            player.togglePlaying()
+            until { !player.state.value.playing && player.state.value.problem is Problem.CantPlay }
+        }
+        assertTrue(events.isEmpty())
+        player.play(tracks("bad"))
+        until { !player.state.value.playing && player.state.value.problem != null }
+        badIsBack = true
+        player.togglePlaying()
+        until { plays.isNotEmpty() }
+        assertEquals("bad.mp3", plays.single().file)
+        assertTrue(plays.single().completed)
     }
 
     @Test

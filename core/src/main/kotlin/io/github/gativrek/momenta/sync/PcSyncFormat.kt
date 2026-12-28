@@ -5,13 +5,16 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.time.YearMonth
 
 /*
  * The files the phone and the PC exchange through one synced folder. Each file has one
  * writer, so a sync tool never meets two versions of it:
  *
- *   momenta-phone.json         written by the phone: the library, the history, what it took from the PC
- *   momenta-pc-2026-12.jsonl   written by the PC, one event per line, only ever appended
+ *   momenta-phone.json                  written by the phone: the library, the history, what it took from the PC
+ *   momenta-pc-2026-12-1a2b3c4d.jsonl   written by the PC of that name, one event per line, only ever appended
+ *
+ * Until PC app 0.1.4 every PC wrote momenta-pc-2026-12.jsonl, so two of them could clash.
  */
 
 /** A song with a history on the phone: the fingerprint and tags of its row in `songs`. */
@@ -123,7 +126,7 @@ sealed interface PcEvent {
 
 object PcSyncFormat {
     const val PHONE_FILE = "momenta-phone.json"
-    private val PC_FILE = Regex("""momenta-pc-\d{4}-\d{2}\.jsonl""")
+    private val PC_FILE = Regex("""momenta-pc-\d{4}-\d{2}\D.*jsonl""")
 
     /** Nothing plays for longer than this in one listen; anything more is a broken line. */
     private const val MAX_LISTEN_MS = 24 * 60 * 60_000L
@@ -136,6 +139,16 @@ object PcSyncFormat {
             classDiscriminator = "kind"
         }
 
+    /** [pc] is that PC's own name, so that no two write to one file. */
+    fun pcFile(
+        month: YearMonth,
+        pc: String,
+    ): String = "momenta-pc-$month-$pc.jsonl"
+
+    /**
+     * A sync tool's copies of a file that two PCs wrote to count too: one holds listens the other
+     * doesn't, and events in both count once.
+     */
     fun isPcFile(name: String): Boolean = PC_FILE.matches(name)
 
     fun encode(data: PhoneData): String = json.encodeToString(PhoneData.serializer(), data)

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.YearMonth
 
 class PcSyncFormatTest {
     private fun play(
@@ -37,10 +38,20 @@ class PcSyncFormatTest {
     }
 
     @Test
-    fun onlyThePcsOwnFilesAreRead() {
-        assertTrue(PcSyncFormat.isPcFile("momenta-pc-2026-12.jsonl"))
-        assertFalse(PcSyncFormat.isPcFile("momenta-pc-2026-12.sync-conflict-20261224-010101-ABC.jsonl"))
-        assertFalse(PcSyncFormat.isPcFile(PcSyncFormat.PHONE_FILE))
+    fun filesFromEveryPcAreReadAndSoAreASyncToolsCopies() {
+        listOf(
+            PcSyncFormat.pcFile(YearMonth.of(2026, 12), "1a2b3c4d"),
+            "momenta-pc-2026-12.jsonl",
+            "momenta-pc-2026-12.sync-conflict-20261224-010101-ABC.jsonl",
+            "momenta-pc-2026-12 (PC's conflicted copy 2026-12-24).jsonl",
+        ).forEach { assertTrue(it, PcSyncFormat.isPcFile(it)) }
+        listOf(
+            PcSyncFormat.PHONE_FILE,
+            // Syncthing's own, still being copied.
+            ".syncthing.momenta-pc-2026-12.jsonl.tmp",
+            "momenta-pc-2026-12.jsonl.tmp",
+            "momenta-pc-notes.jsonl",
+        ).forEach { assertFalse(it, PcSyncFormat.isPcFile(it)) }
     }
 
     @Test

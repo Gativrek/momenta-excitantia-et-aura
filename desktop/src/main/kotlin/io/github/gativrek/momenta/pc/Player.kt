@@ -77,6 +77,9 @@ class Player(
     private var failures = 0
     private val failed = mutableSetOf<Long>()
 
+    /** The current song couldn't be played, so the engine holds nothing: playing means loading it again. */
+    private var gaveUp = false
+
     /** The song the open listen belongs to. */
     private var heard: Track? = null
 
@@ -156,6 +159,13 @@ class Player(
         synchronized(lock) {
             val current = state.value.current
             if (current == null || on == state.value.playing) return@synchronized
+            if (on && gaveUp) {
+                // The file may be back by now. If not, this says so again.
+                failures = 0
+                failed.clear()
+                load(play = true)
+                return@synchronized
+            }
             if (on) engine.play() else engine.pause()
             heard = current
             plays.onPlayingChanged(on, current.id)
@@ -289,6 +299,7 @@ class Player(
         fromMs: Long = 0,
     ) {
         cues.clear()
+        gaveUp = false
         val item = state.value.queue.getOrNull(state.value.position) ?: return
         plays.onTrackChanged(item.track.id, completed = false, isPlaying = play)
         heard = item.track
@@ -377,6 +388,7 @@ class Player(
             load(play = true)
         } else {
             engine.stop()
+            gaveUp = true
             plays.onPlayingChanged(false, null)
             update { it.copy(playing = false) }
         }

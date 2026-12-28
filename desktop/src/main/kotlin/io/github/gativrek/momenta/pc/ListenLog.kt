@@ -10,6 +10,8 @@ import java.time.YearMonth
 /** What was heard here, written where the phone picks it up: one line each, only ever added. */
 class ListenLog(
     private val folder: () -> File?,
+    /** This PC's own name in the files it writes. */
+    private val pc: String,
     private val month: () -> YearMonth = YearMonth::now,
 ) {
     /** Not on disk yet: no folder, or it can't be written to right now. */
@@ -27,7 +29,7 @@ class ListenLog(
         if (waiting.isEmpty()) return true
         val folder = folder()?.takeIf { it.isDirectory } ?: return false
         return try {
-            RandomAccessFile(File(folder, "momenta-pc-${month()}.jsonl"), "rw").use { file ->
+            RandomAccessFile(File(folder, PcSyncFormat.pcFile(month(), pc)), "rw").use { file ->
                 val end = file.length()
                 // A line cut off by a crash must not swallow the next one.
                 var cut = false
@@ -47,7 +49,7 @@ class ListenLog(
         }
     }
 
-    /** Everything heard here so far, from every month. */
+    /** Everything heard on a PC so far, this one or another, from every month. */
     @Synchronized
     fun all(): List<PcEvent> {
         val files =

@@ -15,7 +15,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.time.YearMonth
+import java.util.Properties
 
 class LibraryTest {
     @get:Rule val temp = TemporaryFolder()
@@ -99,18 +101,42 @@ class LibraryTest {
     @Test
     fun aListenAfterACutOffLineIsStillReadable() {
         val folder = temp.newFolder()
-        val log = ListenLog({ folder }, { YearMonth.of(2026, 12) })
+        val log = ListenLog({ folder }, "one", { YearMonth.of(2026, 12) })
         assertTrue(log.add(event("1")))
-        val file = File(folder, "momenta-pc-2026-12.jsonl")
+        val file = File(folder, "momenta-pc-2026-12-one.jsonl")
         file.appendText("{\"kind\":\"pl")
         assertTrue(log.add(event("2")))
         assertEquals(listOf("1", "2"), PcSyncFormat.decodeEvents(file.readText()).map { it.id })
     }
 
     @Test
+    fun twoPcsInOneFolderEachKeepTheirOwnFile() {
+        val folder = temp.newFolder()
+        val one = ListenLog({ folder }, "one")
+        val two = ListenLog({ folder }, "two")
+        one.add(event("1"))
+        two.add(event("2"))
+        assertEquals(2, folder.list()!!.size)
+        assertEquals(setOf("1", "2"), one.all().map { it.id }.toSet())
+    }
+
+    @Test
+    fun thePcKeepsItsNameFromOneStartToTheNext() {
+        val home = temp.newFolder()
+
+        fun name(): String {
+            MomentaPc(home, { _, _ -> throw IOException() }, SoundCard()).close()
+            return Properties().apply { File(home, "settings.properties").inputStream().use(::load) }.getProperty("pc")
+        }
+        val first = name()
+        assertEquals(8, first.length)
+        assertEquals(first, name())
+    }
+
+    @Test
     fun listensWaitUntilTheFolderIsBack() {
         var folder: File? = null
-        val log = ListenLog({ folder })
+        val log = ListenLog({ folder }, "one")
         assertFalse(log.add(event("1")))
         assertEquals(1, log.all().size)
         folder = temp.newFolder()

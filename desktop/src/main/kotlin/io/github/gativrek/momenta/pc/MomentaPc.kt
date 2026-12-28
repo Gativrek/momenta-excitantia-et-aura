@@ -25,6 +25,7 @@ import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Properties
+import java.util.UUID
 
 data class Aura(
     val profile: AuraProfile,
@@ -54,12 +55,16 @@ class MomentaPc(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val changed = Channel<Unit>(Channel.CONFLATED)
     private val settingsFile = File(home, "settings.properties")
-    private val settings = Properties()
+    private val settings =
+        Properties().apply {
+            home.mkdirs()
+            if (settingsFile.isFile) settingsFile.inputStream().use(::load)
+        }
 
     private val _shown = MutableStateFlow(Shown())
     val shown: StateFlow<Shown> = _shown.asStateFlow()
 
-    private val log = ListenLog({ shown.value.syncFolder })
+    private val log = ListenLog({ shown.value.syncFolder }, pc = ownName())
 
     @Volatile private var phone: PhoneData? = null
 
@@ -87,8 +92,6 @@ class MomentaPc(
         )
 
     init {
-        home.mkdirs()
-        if (settingsFile.isFile) settingsFile.inputStream().use(settings::load)
         _shown.value =
             Shown(
                 musicFolder = settings.getProperty(MUSIC)?.let(::File),
@@ -241,6 +244,13 @@ class MomentaPc(
         _shown.value = change(_shown.value)
     }
 
+    /** Made up on the first start and kept: two PCs that share a folder must not write to one file. */
+    private fun ownName(): String =
+        settings.getProperty(PC) ?: UUID.randomUUID().toString().take(8).also {
+            settings.setProperty(PC, it)
+            saveSettings()
+        }
+
     private fun saveSettings() {
         try {
             settingsFile.outputStream().use { settings.store(it, null) }
@@ -265,6 +275,7 @@ class MomentaPc(
         const val LOOK_EVERY_HIDDEN_MS = 60_000L
         const val MUSIC = "music"
         const val SYNC = "sync"
+        const val PC = "pc"
         const val VOLUME = "volume"
         const val SHUFFLE = "shuffle"
         const val REPEAT = "repeat"
