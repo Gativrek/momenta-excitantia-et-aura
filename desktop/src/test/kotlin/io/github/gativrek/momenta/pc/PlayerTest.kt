@@ -216,6 +216,32 @@ class PlayerTest {
     }
 
     @Test
+    fun aSongFromSearchIsFollowedByTheWholeLibrary() {
+        // The album of "a" and "b" leads eight times in ten; every other song is on one of its own.
+        val names = ('a'..'z').map { it.toString() }.toTypedArray()
+        val library =
+            tracks(*names)
+                .map { if (it.id > 2) it.copy(albumId = 100 + it.id) else it }
+        listOf(false, true).forEach { shuffle ->
+            player.setShuffle(shuffle)
+            var led = 0
+            repeat(100) {
+                player.playFromSearch(library[0], library)
+                val queue =
+                    player.state.value.queue
+                        .map { it.track }
+                assertEquals(0, player.state.value.position)
+                assertEquals("a", queue.first().title)
+                assertEquals(library.toSet(), queue.toSet())
+                assertEquals(library.size, queue.size)
+                if (queue.indexOf(library[1]) in 1..2) led++
+            }
+            assertTrue("shuffle $shuffle: $led", led > 70)
+            assertEquals(shuffle, player.state.value.shuffle)
+        }
+    }
+
+    @Test
     fun theNextSongIsOnlyOpenedNearTheEnd() {
         lengthMs = 20_000
         saidMs = 20_000

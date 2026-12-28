@@ -676,9 +676,9 @@ private fun Results(
     val actions = remember(player) { TrackActions(player::playNext, player::addToQueue) }
     LazyColumn(contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 16.dp)) {
         if (found.tracks.isNotEmpty()) item { Section("Songs") }
-        itemsIndexed(found.tracks) { index, track ->
+        items(found.tracks) { track ->
             TrackRow(track, library.file(track), track.id == state.current?.id, actions) {
-                player.play(found.tracks, index)
+                player.playFromSearch(track, library.tracks)
             }
         }
         if (found.albums.isNotEmpty()) item { Section("Albums") }

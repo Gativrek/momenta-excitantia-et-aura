@@ -1,6 +1,8 @@
 package io.github.gativrek.momenta.pc
 
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import io.github.gativrek.momenta.pc.ui.App
 import io.github.gativrek.momenta.pc.ui.Keys
@@ -76,11 +78,22 @@ class WindowPictures {
         momenta.player.addToQueue(tracks[1])
         Page.entries.forEach { picture(momenta, covers, it.name.lowercase(), it) }
         picture(momenta, covers, "narrow", Page.Songs, width = 820, height = 600)
-        picture(momenta, covers, "search", Page.Songs, query = "be")
+        picture(momenta, covers, "search", Page.Songs, query = "be") { scene ->
+            // The first song found: the whole library follows it, not just what was found.
+            val at = Offset(600f, 160f)
+            scene.sendPointerEvent(PointerEventType.Move, at)
+            scene.sendPointerEvent(PointerEventType.Press, at)
+            scene.sendPointerEvent(PointerEventType.Release, at)
+            val queue = momenta.player.state.value.queue
+            val first = queue.first().track.title
+            assertTrue(first, first.contains("be", ignoreCase = true))
+            assertEquals(tracks.size, queue.size)
+        }
         momenta.close()
         // Closing wrote the open listen where the phone will find it.
         val events = sync.listFiles()!!.single { PcSyncFormat.isPcFile(it.name) }.readText()
-        assertEquals(1, PcSyncFormat.decodeEvents(events).size)
+        // The Moment that was playing, then the song from the search.
+        assertTrue(PcSyncFormat.decodeEvents(events).size in 1..2)
     }
 
     private fun picture(
@@ -91,6 +104,7 @@ class WindowPictures {
         width: Int = 1280,
         height: Int = 800,
         query: String = "",
+        then: (ImageComposeScene) -> Unit = {},
     ) {
         val keys = Keys(momenta.player)
         val place = Place(page)
@@ -102,6 +116,7 @@ class WindowPictures {
                 Thread.sleep(50)
             }
             File(out, "$name.png").writeBytes(scene.render(1_300_000_000L).encodeToData()!!.bytes)
+            then(scene)
         } finally {
             scene.close()
         }

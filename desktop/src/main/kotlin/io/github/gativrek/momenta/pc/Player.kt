@@ -6,6 +6,7 @@ import io.github.gativrek.momenta.data.moments.Moments
 import io.github.gativrek.momenta.playback.MomentTracker
 import io.github.gativrek.momenta.playback.PlayOrder
 import io.github.gativrek.momenta.playback.PlayTracker
+import io.github.gativrek.momenta.playback.SearchQueue
 import io.github.gativrek.momenta.sync.PcEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -130,15 +131,24 @@ class Player(
         index: Int = 0,
         fromMs: Long = 0,
         shuffle: Boolean = state.value.shuffle,
+        /** [tracks] are in the order to play already, whatever [shuffle] says. */
+        ordered: Boolean = false,
     ) = synchronized(lock) {
         if (tracks.isEmpty()) return@synchronized
         items = tracks.map(::item)
-        order = if (shuffle) shuffled(index) else items.indices.toList()
+        val draw = shuffle && !ordered
+        order = if (draw) shuffled(index) else items.indices.toList()
         failures = 0
         failed.clear()
-        update { it.copy(position = if (shuffle) 0 else index, shuffle = shuffle) }
+        update { it.copy(position = if (draw) 0 else index, shuffle = shuffle) }
         load(play = true, fromMs)
     }
+
+    /** Plays [seed] with the whole [library] after it, in the phone's order for a song found by searching. */
+    fun playFromSearch(
+        seed: Track,
+        library: List<Track>,
+    ) = play(SearchQueue.build(seed, library, weightOf), ordered = true)
 
     fun togglePlaying() = synchronized(lock) { setPlaying(!state.value.playing) }
 
